@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:consistency/models/puzzle_data.dart';
+import 'package:consistency/services/progress_service.dart';
+import 'package:consistency/services/puzzle_pack_service.dart';
+import 'package:consistency/widgets/game_scaffold.dart';
+
+class PackScreen extends StatefulWidget {
+  final int packIndex;
+  const PackScreen({super.key, required this.packIndex});
+
+  @override
+  State<PackScreen> createState() => _PackScreenState();
+}
+
+class _PackScreenState extends State<PackScreen> {
+  late Future<PuzzlePack> _future;
+  Map<String, int> _entries = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    _future = _open();
+  }
+
+  Future<PuzzlePack> _open() async {
+    final service = PuzzlePackService();
+    final pack = await service.loadPack(widget.packIndex);
+    final entries = await ProgressService.instance
+        .packProgressEntries(widget.packIndex);
+    if (mounted) setState(() => _entries = entries);
+    return pack;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GameScaffold(
+      appBar: AppBar(title: const Text('Pack')),
+      body: FutureBuilder<PuzzlePack>(
+        future: _future,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          }
+          final pack = snapshot.data!;
+          return RefreshIndicator(
+            onRefresh: () async {
+              setState(_load);
+              await _future;
+            },
+            child: ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              itemCount: pack.grids.length,
+              itemBuilder: (context, gi) => _GridTile(
+                number: gi + 1,
+                grid: pack.grids[gi],
+                progressMap: _entries,
+                packIndex: widget.packIndex,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _GridTile extends StatelessWidget {
+  final int number;
+  final Grid grid;
+  final Map<String, int> progressMap;
+  final int packIndex;
+
+  const _GridTile({
+    required this.number,
+    required this.grid,
+    required this.progressMap,
+    required this.packIndex,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final total = grid.puzzles.length;
+    var sum = 0;
+    var count = 0;
+    progressMap.forEach((key, value) {
+      if (key.startsWith('${number - 1}:')) {
+        sum += value;
+        count++;
+      }
+    });
+    final pct = total == 0 || count == 0 ? 0 : (sum / total).round().clamp(0, 100);
+    final done = pct >= 100;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Card(
+        child: ExpansionTile(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          collapsedShape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          leading: CircleAvatar(
+            backgroundColor: (progressMap.isNotEmpty && pct > 0)
+                ? Theme.of(context).colorScheme.primaryContainer
+                : Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: Text(
+              '$number',
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+          title: Text(
+            '${grid.w}×${grid.h} grid',
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          subtitle: Text(
+            '$total puzzles',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          trailing: done
+              ? const Icon(Icons.check_circle, color: Color(0xFF43B581))
+              : _MiniRing(pct: pct),
+          children: [
+            for (var pi = 0; pi < total; pi++)
+              _PuzzleTile(
+                number: pi + 1,
+                pct: progressMap['${number - 1}:$pi'] ?? 0,
+                onTap: () => context.go('/puzzle/$packIndex/${number - 1}/$pi'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniRing extends StatelessWidget {
+  final int pct;
+
+  const _MiniRing({required this.pct});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 26,
+      height: 26,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          CircularProgressIndicator(
+            value: (pct / 100).clamp(0.0, 1.0),
+            strokeWidth: 3,
+            strokeCap: StrokeCap.round,
+            backgroundColor: scheme.surfaceContainerHighest,
+            color: scheme.primary,
+          ),
+          Text(
+            '$pct',
+            style: TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w800,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PuzzleTile extends StatelessWidget {
+  final int number;
+  final int pct;
+  final VoidCallback onTap;
+
+  const _PuzzleTile({
+    required this.number,
+    required this.pct,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final done = pct >= 100;
+    return ListTile(
+      dense: true,
+      leading: Icon(
+        done ? Icons.check_circle : Icons.circle_outlined,
+        color: done ? const Color(0xFF43B581) : scheme.outlineVariant,
+      ),
+      title: Text('Puzzle $number'),
+      trailing: done
+          ? null
+          : (pct > 0
+              ? _MiniRing(pct: pct)
+              : const Icon(Icons.chevron_right)),
+      onTap: onTap,
+    );
+  }
+}

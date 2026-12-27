@@ -47,4 +47,50 @@ any other way you see fit.
 Rigth now I really would like to add more themes/images sets to the game, and so I am seeking for people artistic inclined 
 to add more images sets to the game, they don't need to be perfect but they must have a consistency look and feel.
 
+# Build instructions (Flutter migration)
+
+The app was migrated from the Ionic/AngularJS `www-dev/` codebase to Flutter.
+
+## Requirements
+
+- Flutter SDK (stable) — https://docs.flutter.dev/get-install
+- Dart 3.x (bundled with Flutter)
+
+## Run / build
+
+```bash
+# Get dependencies
+flutter pub get
+
+# Analyze code
+flutter analyze
+
+# Run tests
+flutter test
+
+# Web (primary non-mobile target, compiles and runs)
+flutter build web
+
+# Android debug APK
+flutter build apk --debug
+
+# Android release bundle (Play Store)
+flutter build appbundle --release
+
+# Desktop Linux
+flutter build linux
+```
+
+## Notes
+
+- Puzzle data lives in `assets/puzzles/pack_0.json` … `pack_6.json`, converted
+  from the encrypted `www-dev/res/packs/pack_N.json` (sjcl, password
+  `^NUz8v_yK^^KME=`) into plain-text JSON.
+- Sounds in `assets/res/sounds/`, music in `assets/res/music/`.
+- Progress and settings are stored locally with `shared_preferences` (no SQLite).
+- Linux desktop build requires the system package `libgstreamer1.0-dev` for the
+  `audioplayers` plugin; install it if building on Linux.
+- Windows desktop build requires a Windows machine (or cross-compilation with
+  limitations).
+
 	
