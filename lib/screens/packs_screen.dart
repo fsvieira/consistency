@@ -86,7 +86,7 @@ class _PackCard extends StatelessWidget {
       child: Card(
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
-          onTap: () => context.go('/pack/${info.index}'),
+          onTap: () => context.push('/pack/${info.index}'),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(

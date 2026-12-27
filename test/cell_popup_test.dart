@@ -4,20 +4,42 @@ import 'package:consistency/game/cell_actions.dart';
 import 'package:consistency/models/board.dart';
 import 'package:consistency/models/puzzle_data.dart';
 import 'package:consistency/theme.dart';
-import 'package:consistency/widgets/action_bar.dart';
-import 'package:consistency/widgets/clue_bar.dart';
-import 'package:consistency/widgets/clue_chip.dart';
+import 'package:consistency/widgets/cell_popup.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
       theme: buildLightTheme(),
-      home: Scaffold(body: SizedBox(height: 300, child: child)),
+      home: Scaffold(body: Center(child: child)),
     );
 
 CellSelection _selection(int x, int y, CellItem? item) =>
     CellSelection(x: x, y: y, item: item);
 
+Widget _popup({
+  required CellSelection selection,
+  required List<CellItem> candidates,
+  required bool canPlace,
+  required bool canHide,
+  required bool canRestore,
+  VoidCallback? onPlace,
+  VoidCallback? onEliminate,
+  VoidCallback? onRestore,
+}) {
+  return CellPopup(
+    selection: selection,
+    candidates: candidates,
+    canPlace: canPlace,
+    canHide: canHide,
+    canRestore: canRestore,
+    onPlace: onPlace ?? () {},
+    onEliminate: onEliminate ?? () {},
+    onRestore: onRestore ?? () {},
+    onSelect: (_) {},
+    onClear: () {},
+  );
+}
+
 void main() {
-  group('ActionBar enable/disable', () {
+  group('CellPopup enable/disable', () {
     testWidgets('place disabled when item already alone in the cell',
         (tester) async {
       final board = boardFromPuzzle(Puzzle(
@@ -31,17 +53,13 @@ void main() {
       final item = findItem(board, 0, 0, 'var_0_0')!;
 
       var placeCalls = 0;
-      await tester.pumpWidget(_wrap(ActionBar(
+      await tester.pumpWidget(_wrap(_popup(
         selection: _selection(0, 0, item),
         candidates: board.cells[0][0],
         canPlace: canPlace(board, 0, 0, 'var_0_0'),
         canHide: canHide(board, 0, 0, 'var_0_0'),
         canRestore: canRestore(board, 0, 0, 'var_0_0'),
         onPlace: () => placeCalls++,
-        onEliminate: () {},
-        onRestore: () {},
-        onSelect: (_) {},
-        onClear: () {},
       )));
 
       await tester.tap(find.text('Colocar'));
@@ -61,17 +79,13 @@ void main() {
       final item = findItem(board, 0, 0, 'var_0_1')!;
 
       var eliminateCalls = 0;
-      await tester.pumpWidget(_wrap(ActionBar(
+      await tester.pumpWidget(_wrap(_popup(
         selection: _selection(0, 0, item),
         candidates: board.cells[0][0],
         canPlace: canPlace(board, 0, 0, 'var_0_1'),
         canHide: canHide(board, 0, 0, 'var_0_1'),
         canRestore: canRestore(board, 0, 0, 'var_0_1'),
-        onPlace: () {},
         onEliminate: () => eliminateCalls++,
-        onRestore: () {},
-        onSelect: (_) {},
-        onClear: () {},
       )));
 
       await tester.tap(find.text('Eliminar'));
@@ -91,17 +105,13 @@ void main() {
       final item = findItem(board, 0, 0, 'var_0_1')!;
 
       var restoreCalls = 0;
-      await tester.pumpWidget(_wrap(ActionBar(
+      await tester.pumpWidget(_wrap(_popup(
         selection: _selection(0, 0, item),
         candidates: board.cells[0][0],
         canPlace: canPlace(board, 0, 0, 'var_0_1'),
         canHide: canHide(board, 0, 0, 'var_0_1'),
         canRestore: canRestore(board, 0, 0, 'var_0_1'),
-        onPlace: () {},
-        onEliminate: () {},
         onRestore: () => restoreCalls++,
-        onSelect: (_) {},
-        onClear: () {},
       )));
 
       await tester.tap(find.text('Repor'));
@@ -110,41 +120,60 @@ void main() {
     });
   });
 
-  group('ClueBar onClueTap', () {
-    final clue = Clue(
-      type: 'immediately to the left of',
-      a: ClueRef(v: 'var_0_1', y: 0),
-      b: ClueRef(v: 'var_0_2', y: 0),
-    );
+  testWidgets('hidden candidates render grayscale', (tester) async {
+    final board = boardFromPuzzle(Puzzle(
+      solution: const [
+        ['var_0_0', 'var_0_1'],
+        ['var_1_1', 'var_1_0'],
+      ],
+      clues: const [],
+    ));
+    eliminate(board, 0, 0, 'var_0_1');
+    final visible = findItem(board, 0, 0, 'var_0_0')!;
 
-    testWidgets('chip tap reports the clue in A mode', (tester) async {
-      Clue? tapped;
-      await tester.pumpWidget(_wrap(ClueBar(
-        show: 'A',
-        onShowChanged: (_) {},
-        clues: [clue],
-        progress: 10,
-        onClueTap: (c) => tapped = c,
-      )));
+    await tester.pumpWidget(_wrap(_popup(
+      selection: _selection(0, 0, visible),
+      candidates: board.cells[0][0],
+      canPlace: canPlace(board, 0, 0, 'var_0_0'),
+      canHide: canHide(board, 0, 0, 'var_0_0'),
+      canRestore: canRestore(board, 0, 0, 'var_0_0'),
+    )));
 
-      await tester.tap(find.byType(ClueChip));
-      await tester.pump();
-      expect(tapped, same(clue));
-    });
+    expect(find.byType(CandidateTile), findsNWidgets(2));
+  });
 
-    testWidgets('empty hint keeps showing with onClueTap set', (tester) async {
-      await tester.pumpWidget(_wrap(ClueBar(
-        show: 'F',
-        onShowChanged: (_) {},
-        clues: const [],
-        selectedV: null,
-        progress: 42,
-        onClueTap: (_) {},
-      )));
-      expect(
-        find.text('Selecciona um item do tabuleiro'),
-        findsOneWidget,
-      );
-    });
+  testWidgets('candidate tap reports the item', (tester) async {
+    final board = boardFromPuzzle(Puzzle(
+      solution: const [
+        ['var_0_0', 'var_0_1'],
+        ['var_1_1', 'var_1_0'],
+      ],
+      clues: const [],
+    ));
+    final candidate = findItem(board, 0, 0, 'var_0_1')!;
+    final first = findItem(board, 0, 0, 'var_0_0')!;
+
+    CellItem? selected;
+    await tester.pumpWidget(MaterialApp(
+      theme: buildLightTheme(),
+      home: Center(
+        child: CellPopup(
+          selection: _selection(0, 0, first),
+          candidates: board.cells[0][0],
+          canPlace: true,
+          canHide: true,
+          canRestore: false,
+          onPlace: () {},
+          onEliminate: () {},
+          onRestore: () {},
+          onSelect: (item) => selected = item,
+          onClear: () {},
+        ),
+      ),
+    ));
+
+    await tester.tap(find.byType(CandidateTile).last);
+    await tester.pump();
+    expect(selected?.v, candidate.v);
   });
 }

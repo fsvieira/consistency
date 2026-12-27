@@ -132,7 +132,7 @@ class _GridTile extends StatelessWidget {
               _PuzzleTile(
                 number: pi + 1,
                 pct: progressMap['${number - 1}:$pi'] ?? 0,
-                onTap: () => context.go('/puzzle/$packIndex/${number - 1}/$pi'),
+                onTap: () => context.push('/puzzle/$packIndex/${number - 1}/$pi'),
               ),
           ],
         ),

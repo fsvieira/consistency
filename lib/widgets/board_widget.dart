@@ -1,7 +1,38 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:consistency/models/board.dart';
 import 'package:consistency/theme.dart';
 import 'package:consistency/widgets/item_tile.dart';
+
+const double _kMaxBoardSide = 900;
+
+/// Center offsets (relative to the cell center) of the cards drawn for a cell
+/// with [count] visible items, for a cell whose square content region is [side]
+/// wide. Drawing order is back-to-front (index 0 is the rearmost card).
+///
+/// Up to 3 cards are drawn (fanned); when [count] is larger the total is shown
+/// with a badge and only the first 3 slots are used. The painter and the hit
+/// test share this function so taps always land on the drawn cards.
+List<Offset> cardOffsets(int count, double side) {
+  if (count <= 1) return const [Offset.zero];
+  final shown = math.min(count, 3);
+  final step = side * 0.15;
+  final rise = side * 0.045;
+  final half = (shown - 1) / 2;
+  return List.generate(shown, (i) {
+    final t = i - half;
+    return Offset(t * step, t.abs() * rise);
+  });
+}
+
+/// Degrees of rotation of the card at [index] for [count] visible items.
+double cardRotation(int index, int count) {
+  if (count <= 1) return 0;
+  final shown = math.min(count, 3);
+  final half = (shown - 1) / 2;
+  return (index - half) * 4;
+}
 
 /// Painter that draws the Consistency board: pastel grid cells, set_0 item
 /// images (with colored fallback tiles) and an orange selection ring.
@@ -84,6 +115,7 @@ class BoardPainter extends CustomPainter {
         final cx = x * cellW + cellW / 2;
         final cy = y * cellH + cellH / 2;
         final pop = pulseKeys.contains(keyOf(x, y));
+        final side = math.min(cellW, cellH);
 
         if (visible.length == 1) {
           _drawItem(
@@ -92,39 +124,75 @@ class BoardPainter extends CustomPainter {
             visible.first,
             cx,
             cy,
-            cellW * 0.52,
-            cellH * 0.52,
+            side * 0.78,
+            side * 0.78,
             selected: _isSelected(x, y, visible.first.v),
             pop: pop,
             tried: tryMode && triedKeys.contains('$x:$y:${visible.first.v}'),
           );
         } else {
-          final cols = visible.length <= 2 ? visible.length : 3;
-          final rows = (visible.length / cols).ceil();
-          final itemW = cellW * 0.3;
-          final itemH = cellH * 0.3;
-          for (var j = 0; j < visible.length; j++) {
-            final col = j % cols;
-            final row = j ~/ cols;
-            final ox = (col - (cols - 1) / 2) * (itemW * 1.05);
-            final oy = (row - (rows - 1) / 2) * (itemH * 1.05);
+          final cardSize = side * 0.42;
+          final offsets = cardOffsets(visible.length, side);
+          for (var j = 0; j < offsets.length; j++) {
             _drawItem(
               canvas,
               textPainter,
               visible[j],
-              cx + ox,
-              cy + oy,
-              itemW,
-              itemH,
+              cx + offsets[j].dx,
+              cy + offsets[j].dy,
+              cardSize,
+              cardSize,
               selected: _isSelected(x, y, visible[j].v),
               small: true,
               pop: pop,
               tried: tryMode && triedKeys.contains('$x:$y:${visible[j].v}'),
+              rotation: cardRotation(j, visible.length),
+            );
+          }
+          if (visible.length > 3) {
+            _drawCountBadge(
+              canvas,
+              textPainter,
+              Offset(cx + side * 0.30, cy + side * 0.30),
+              visible.length,
+              side,
             );
           }
         }
       }
     }
+  }
+
+  void _drawCountBadge(
+    Canvas canvas,
+    TextPainter textPainter,
+    Offset center,
+    int count,
+    double cellSide,
+  ) {
+    const badgeColor = Color(0xFFE97070);
+    final radius = cellSide * 0.15;
+    final fill = Paint()..color = badgeColor;
+    canvas.drawCircle(center, radius, fill);
+    final ring = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    canvas.drawCircle(center, radius, ring);
+    textPainter.text = TextSpan(
+      text: '$count',
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 11,
+        fontWeight: FontWeight.w800,
+      ),
+    );
+    textPainter.layout();
+    textPainter.paint(
+      canvas,
+      Offset(center.dx - textPainter.width / 2, center.dy - textPainter.height / 2),
+    );
+    textPainter.text = const TextSpan();
   }
 
   bool _isSelected(int x, int y, String v) =>
@@ -142,6 +210,7 @@ class BoardPainter extends CustomPainter {
     bool small = false,
     bool pop = false,
     bool tried = false,
+    double rotation = 0,
   }) {
     double scale = 1;
     double alpha = 1;
@@ -153,6 +222,14 @@ class BoardPainter extends CustomPainter {
     final w = sizeW * scale;
     final h = sizeH * scale;
     final rect = Rect.fromCenter(center: Offset(cx, cy), width: w, height: h);
+
+    final rotated = rotation != 0;
+    if (rotated) {
+      canvas.save();
+      canvas.translate(cx, cy);
+      canvas.rotate(rotation * math.pi / 180);
+      canvas.translate(-cx, -cy);
+    }
 
     final family = itemFamilyColor(item.v);
     final r = small ? w / 4 : w / 5;
@@ -254,6 +331,8 @@ class BoardPainter extends CustomPainter {
         ring,
       );
     }
+
+    if (rotated) canvas.restore();
   }
 
   @override
@@ -277,7 +356,7 @@ class BoardWidget extends StatefulWidget {
   final int? selectedY;
   final String? selectedV;
   final Set<int> highlightedCellKeys;
-  final void Function(int x, int y, String? v) onCellTap;
+  final void Function(int x, int y, String? v, Offset globalCenter) onCellTap;
   final bool tryMode;
   final Set<String> triedKeys;
 
@@ -399,10 +478,16 @@ class _BoardWidgetState extends State<BoardWidget>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final size = Size(
-          constraints.maxWidth.clamp(200, 700),
-          constraints.maxHeight.clamp(200, 700),
+        final boardW = widget.board.w.toDouble();
+        final boardH = widget.board.h.toDouble();
+        final side = math.min(
+          math.min(
+            constraints.maxWidth / boardW,
+            constraints.maxHeight / boardH,
+          ),
+          _kMaxBoardSide / math.max(boardW, boardH),
         );
+        final size = Size(boardW * side, boardH * side);
         return GestureDetector(
           onTapUp: (details) {
             final dx = details.localPosition.dx;
@@ -413,31 +498,30 @@ class _BoardWidgetState extends State<BoardWidget>
             final y = (dy / cellH).floor().clamp(0, widget.board.h - 1);
             final cell = widget.board.cells[y][x];
             final visible = widget.board.getVisible(cell);
-            if (visible.isEmpty) {
-              widget.onCellTap(x, y, null);
-              return;
-            }
-            // Tap the item closest to the touch point within the cell,
             final cx = x * cellW + cellW / 2;
             final cy = y * cellH + cellH / 2;
+            // Global position of this cell's center, for the anchored popup.
+            final globalCenter =
+                details.globalPosition - details.localPosition + Offset(cx, cy);
+            if (visible.isEmpty) {
+              widget.onCellTap(x, y, null, globalCenter);
+              return;
+            }
+            // Tap the card closest to the touch point within the cell; offsets
+            // mirror the card positions drawn by the painter.
+            final side = math.min(cellW, cellH);
+            final offsets = cardOffsets(visible.length, side);
             CellItem picked = visible.first;
             var bestDist = (dx - cx).abs() + (dy - cy).abs();
-            for (var j = 0; j < visible.length; j++) {
-              final cols = visible.length <= 2 ? visible.length : 3;
-              final rows = (visible.length / cols).ceil();
-              final itemW = cellW * 0.3;
-              final itemH = cellH * 0.3;
-              final col = j % cols;
-              final row = j ~/ cols;
-              final ox = (col - (cols - 1) / 2) * (itemW * 1.05);
-              final oy = (row - (rows - 1) / 2) * (itemH * 1.05);
-              final d = (dx - (cx + ox)).abs() + (dy - (cy + oy)).abs();
+            for (var j = 0; j < offsets.length; j++) {
+              final d = (dx - (cx + offsets[j].dx)).abs() +
+                  (dy - (cy + offsets[j].dy)).abs();
               if (d < bestDist) {
                 bestDist = d;
                 picked = visible[j];
               }
             }
-            widget.onCellTap(x, y, picked.v);
+            widget.onCellTap(x, y, picked.v, globalCenter);
           },
           child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: 1),

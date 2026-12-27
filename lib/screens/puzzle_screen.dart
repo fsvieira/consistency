@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
@@ -9,8 +10,8 @@ import 'package:consistency/models/puzzle_data.dart';
 import 'package:consistency/providers/game_provider.dart';
 import 'package:consistency/services/audio_service.dart';
 import 'package:consistency/services/progress_service.dart';
-import 'package:consistency/widgets/action_bar.dart';
 import 'package:consistency/widgets/board_widget.dart';
+import 'package:consistency/widgets/cell_popup.dart';
 import 'package:consistency/widgets/clue_bar.dart';
 import 'package:consistency/widgets/confetti_overlay.dart';
 import 'package:consistency/widgets/game_scaffold.dart';
@@ -54,6 +55,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   Set<String> _triedKeys = {};
   CellSelection? _selected;
   Set<int> _highlightedCells = {};
+  OverlayEntry? _popupEntry;
   bool _loading = true;
   String? _error;
   int _progress = 0;
@@ -80,6 +82,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   }
 
   void _play(String name) => AudioService.instance.play(name);
+
+  @override
+  void dispose() {
+    _closePopup();
+    super.dispose();
+  }
 
   Future<void> _setItem(int x, int y, CellItem item) async {
     if (_board == null) return;
@@ -313,6 +321,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _highlightedCells =
           selection.item == null ? {} : _computeHighlightedCells();
     });
+    _refreshPopup();
   }
 
   void _clearSelection() {
@@ -320,6 +329,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       _selected = null;
       _highlightedCells = {};
     });
+    _refreshPopup();
   }
 
   void _toggleTriedKey(int x, int y, String v) {
@@ -334,15 +344,18 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     });
   }
 
-  void _onCellTap(int x, int y, String? v) {
+  void _onCellTap(int x, int y, String? v, Offset globalCenter) {
     if (_board == null) return;
     if (v == null) {
-      // Cell background: select the cell without an item.
+      // Cell with no visible item: select the cell and open the popup so the
+      // hidden candidates can be restored.
       final current = _selected;
       if (current != null && current.x == x && current.y == y) {
         _clearSelection();
+        _closePopup();
       } else {
         _select(CellSelection(x: x, y: y));
+        _openPopup(x, y, globalCenter);
       }
       return;
     }
@@ -355,9 +368,117 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     if (current != null && current.x == x && current.y == y &&
         current.item?.v == v) {
       _clearSelection();
+      _closePopup();
       return;
     }
     _select(CellSelection(x: x, y: y, item: item));
+    _openPopup(x, y, globalCenter);
+  }
+
+  void _openPopup(int x, int y, Offset globalCenter) {
+    _closePopup();
+    if (_board == null) return;
+    final overlay = Overlay.of(context);
+    final entry = OverlayEntry(
+      builder: (popupContext) =>
+          _buildPopupOverlay(popupContext, globalCenter, x, y),
+    );
+    _popupEntry = entry;
+    overlay.insert(entry);
+  }
+
+  void _closePopup() {
+    _popupEntry?.remove();
+    _popupEntry = null;
+  }
+
+  void _refreshPopup() => _popupEntry?.markNeedsBuild();
+
+  Widget _buildPopupOverlay(BuildContext context, Offset anchor, int x, int y) {
+    final screenW = MediaQuery.sizeOf(context).width;
+    final screenH = MediaQuery.sizeOf(context).height;
+    const margin = 12.0;
+    const popupHeight = 176.0;
+    final width = math.min(340.0, screenW - margin * 2);
+    var left = anchor.dx;
+    var top = anchor.dy;
+    if (left + width > screenW - margin) left = screenW - width - margin;
+    if (left < margin) left = margin;
+    if (top + popupHeight > screenH - margin) {
+      top = screenH - popupHeight - margin;
+    }
+    if (top < margin) top = margin;
+    return Stack(
+      children: [
+        // Transparent barrier: any tap outside the card closes the popup.
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: _closePopup,
+            child: const SizedBox.expand(),
+          ),
+        ),
+        Positioned(
+          left: left,
+          top: top,
+          width: width,
+          child: _buildPopupCard(x, y),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPopupCard(int x, int y) {
+    final board = _board;
+    final selected = _selected;
+    if (board == null || selected == null ||
+        selected.x != x || selected.y != y) {
+      return const SizedBox.shrink();
+    }
+    final item = selected.item;
+    return CellPopup(
+      selection: selected,
+      candidates: board.cells[y][x],
+      canPlace: item != null && canPlace(board, x, y, item.v),
+      canHide: item != null && canHide(board, x, y, item.v),
+      canRestore: item != null && canRestore(board, x, y, item.v),
+      onPlace: () {
+        final it = _selected?.item;
+        if (it == null) return;
+        _setItem(x, y, it).then((_) {
+          if (!mounted) return;
+          setState(() {});
+          _refreshPopup();
+        });
+      },
+      onEliminate: () {
+        final it = _selected?.item;
+        if (it == null) return;
+        final bad = _board != null &&
+            isBadChoice(_board!, x, y, it.v, placing: false);
+        if (bad &&
+            (context.read<GameProvider>().settings['badchoice'] ?? true)) {
+          _play('alert');
+          showBadChoiceDialog(context);
+          return;
+        }
+        _removeItem(x, y, it);
+        setState(() {});
+        _refreshPopup();
+      },
+      onRestore: () {
+        final it = _selected?.item;
+        if (it == null) return;
+        _restoreItem(x, y, it);
+        setState(() {});
+        _refreshPopup();
+      },
+      onSelect: (item) => _select(CellSelection(x: x, y: y, item: item)),
+      onClear: () {
+        _clearSelection();
+        _closePopup();
+      },
+    );
   }
 
   void _moveClue(Clue clue) {
@@ -416,7 +537,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       body: Column(
         children: [
           Expanded(
-            flex: 3,
+            flex: 4,
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(12),
@@ -433,58 +554,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
               ),
             ),
           ),
-          if (sel != null) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                transitionBuilder: (child, anim) =>
-                    FadeTransition(opacity: anim, child: child),
-                child: ActionBar(
-                  key: ValueKey('${sel.x}:${sel.y}:${selectedItem?.v}'),
-                  selection: sel,
-                  candidates: _board!.cells[sel.y][sel.x],
-                  canPlace: selectedItem != null &&
-                      canPlace(_board!, sel.x, sel.y, selectedItem.v),
-                  canHide: selectedItem != null &&
-                      canHide(_board!, sel.x, sel.y, selectedItem.v),
-                  canRestore: selectedItem != null &&
-                      canRestore(_board!, sel.x, sel.y, selectedItem.v),
-                  onPlace: () async {
-                    if (selectedItem == null) return;
-                    await _setItem(sel.x, sel.y, selectedItem);
-                    if (mounted) setState(() {});
-                  },
-                  onEliminate: () {
-                    if (selectedItem == null) return;
-                    final bad = (_board != null) &&
-                        isBadChoice(_board!, sel.x, sel.y, selectedItem.v,
-                            placing: false);
-                    if (bad &&
-                        (context.read<GameProvider>().settings['badchoice'] ??
-                            true)) {
-                      _play('alert');
-                      showBadChoiceDialog(context);
-                      return;
-                    }
-                    _removeItem(sel.x, sel.y, selectedItem);
-                    setState(() {});
-                  },
-                  onRestore: () {
-                    if (selectedItem == null) return;
-                    _restoreItem(sel.x, sel.y, selectedItem);
-                    setState(() {});
-                  },
-                  onSelect: (item) =>
-                      _select(CellSelection(x: sel.x, y: sel.y, item: item)),
-                  onClear: _clearSelection,
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-          ] else
-            const SizedBox(height: 8),
-          const Divider(),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Divider(),
+          ),
           Expanded(
             flex: 2,
             child: ClueBar(
