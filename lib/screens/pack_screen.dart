@@ -31,10 +31,14 @@ class _PackScreenState extends State<PackScreen> {
   Future<PuzzlePack> _open() async {
     final service = PuzzlePackService();
     final pack = await service.loadPack(widget.packIndex);
+    await _refreshEntries();
+    return pack;
+  }
+
+  Future<void> _refreshEntries() async {
     final entries = await ProgressService.instance
         .packProgressEntries(widget.packIndex);
     if (mounted) setState(() => _entries = entries);
-    return pack;
   }
 
   @override
@@ -66,6 +70,7 @@ class _PackScreenState extends State<PackScreen> {
                 grid: pack.grids[gi],
                 progressMap: _entries,
                 packIndex: widget.packIndex,
+                onPuzzleChanged: _refreshEntries,
               ),
             ),
           );
@@ -80,12 +85,14 @@ class _GridTile extends StatelessWidget {
   final Grid grid;
   final Map<String, int> progressMap;
   final int packIndex;
+  final Future<void> Function() onPuzzleChanged;
 
   const _GridTile({
     required this.number,
     required this.grid,
     required this.progressMap,
     required this.packIndex,
+    required this.onPuzzleChanged,
   });
 
   @override
@@ -136,7 +143,11 @@ class _GridTile extends StatelessWidget {
               _PuzzleTile(
                 number: pi + 1,
                 pct: progressMap['${number - 1}:$pi'] ?? 0,
-                onTap: () => context.push('/puzzle/$packIndex/${number - 1}/$pi'),
+                onTap: () async {
+                  await context
+                      .push('/puzzle/$packIndex/${number - 1}/$pi');
+                  await onPuzzleChanged();
+                },
               ),
           ],
         ),

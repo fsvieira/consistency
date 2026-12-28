@@ -317,6 +317,90 @@ abstract class AppLocalizations {
   /// **'No clues here'**
   String get clueNoCluesHere;
 
+  /// No description provided for @introBoardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The board'**
+  String get introBoardTitle;
+
+  /// No description provided for @introBoardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: one item per cell. The clues tell you which of the items belongs in each cell.'**
+  String get introBoardMessage;
+
+  /// No description provided for @introListsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A and B lists'**
+  String get introListsTitle;
+
+  /// No description provided for @introListsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Clues are organized into two lists (A/B), just for organization. Tap a clue to move it to the other list.'**
+  String get introListsMessage;
+
+  /// No description provided for @introHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get introHelpTitle;
+
+  /// No description provided for @introHelpMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the ? next to A/B, then tap a clue to see what it means.'**
+  String get introHelpMessage;
+
+  /// No description provided for @helpModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help mode'**
+  String get helpModeTitle;
+
+  /// No description provided for @clueMeaningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What does this clue mean?'**
+  String get clueMeaningTitle;
+
+  /// No description provided for @clueMeaningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see what it means'**
+  String get clueMeaningHint;
+
+  /// No description provided for @clueLegendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What do the clues mean?'**
+  String get clueLegendTitle;
+
+  /// No description provided for @clueLeftOf.
+  ///
+  /// In en, this message translates to:
+  /// **'is immediately to the left of'**
+  String get clueLeftOf;
+
+  /// No description provided for @clueNextTo.
+  ///
+  /// In en, this message translates to:
+  /// **'is next to'**
+  String get clueNextTo;
+
+  /// No description provided for @clueSamePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'is in the same column as'**
+  String get clueSamePosition;
+
+  /// No description provided for @clueMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'is in one of the middle columns of its group'**
+  String get clueMiddle;
+
   /// No description provided for @placeItem.
   ///
   /// In en, this message translates to:

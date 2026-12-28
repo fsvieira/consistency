@@ -8,13 +8,18 @@ import 'package:consistency/widgets/clue_chip.dart';
 /// the horizontally scrolling clue chips below.
 ///
 /// Chips are tappable when [onClueTap] is provided (A/B lists move a clue to
-/// the other list).
+/// the other list). In help mode ([helpMode]) a tap on a chip calls
+/// [onClueExplain] instead, to show what the clue means.
 class ClueBar extends StatefulWidget {
   final String show; // 'A' | 'B'
   final ValueChanged<String> onShowChanged;
   final List<Clue> clues;
   final int progress;
   final void Function(Clue clue)? onClueTap;
+  final void Function(Clue clue)? onClueExplain;
+  final VoidCallback? onHelpToggle;
+  final VoidCallback? onLegendTap;
+  final bool helpMode;
 
   const ClueBar({
     super.key,
@@ -23,6 +28,10 @@ class ClueBar extends StatefulWidget {
     required this.clues,
     required this.progress,
     this.onClueTap,
+    this.onClueExplain,
+    this.onHelpToggle,
+    this.onLegendTap,
+    this.helpMode = false,
   });
 
   @override
@@ -51,32 +60,54 @@ class _ClueBarState extends State<ClueBar> {
   @override
   Widget build(BuildContext context) {
     final empty = widget.clues.isEmpty;
+    final scheme = Theme.of(context).colorScheme;
     final tappable =
         widget.onClueTap != null && (widget.show == 'A' || widget.show == 'B');
+    final explainable = widget.onClueExplain != null &&
+        (widget.show == 'A' || widget.show == 'B');
     final target = widget.show == 'A' ? 'B' : 'A';
     final l10n = AppLocalizations.of(context);
 
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Row(
             children: [
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'A', label: Text('A')),
-                  ButtonSegment(value: 'B', label: Text('B')),
-                ],
-                selected: {widget.show},
-                onSelectionChanged: (values) =>
-                    widget.onShowChanged(values.first),
-                showSelectedIcon: false,
-                style: SegmentedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+              IconButton(
+                onPressed: widget.onHelpToggle,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  widget.helpMode ? Icons.help : Icons.help_outline,
+                  color: widget.helpMode ? scheme.primary : null,
+                ),
+                tooltip: l10n.helpModeTitle,
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'A', label: Text('A')),
+                    ButtonSegment(value: 'B', label: Text('B')),
+                  ],
+                  selected: {widget.show},
+                  onSelectionChanged: (values) =>
+                      widget.onShowChanged(values.first),
+                  showSelectedIcon: false,
+                  style: SegmentedButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
+              IconButton(
+                onPressed: widget.onLegendTap,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.menu_book_outlined),
+                tooltip: l10n.clueLegendTitle,
+              ),
+              const SizedBox(width: 4),
               _ProgressRing(progress: widget.progress),
             ],
           ),
@@ -87,36 +118,48 @@ class _ClueBarState extends State<ClueBar> {
               ? const _EmptyHint()
               : Listener(
                   onPointerSignal: _onPointerSignal,
-                  child: Scrollbar(
-                    controller: _controller,
-                    thumbVisibility: true,
-                    scrollbarOrientation: ScrollbarOrientation.bottom,
-                    child: ListView.builder(
+                  child: ScrollConfiguration(
+                    behavior: const _MouseDragScrollBehavior(),
+                    child: Scrollbar(
                       controller: _controller,
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      itemCount: widget.clues.length,
-                      itemBuilder: (context, i) {
-                        final clue = widget.clues[i];
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 10),
-                          child: Center(
-                            child: ClueChip(
-                              clue: clue,
-                              index: i,
-                              onTap: tappable
-                                  ? () => widget.onClueTap!(clue)
-                                  : null,
-                              tooltip: tappable
-                                  ? l10n.clueMoveTo(target)
-                                  : null,
+                      thumbVisibility: true,
+                      scrollbarOrientation: ScrollbarOrientation.bottom,
+                      child: ListView.builder(
+                        controller: _controller,
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        itemCount: widget.clues.length,
+                        itemBuilder: (context, i) {
+                          final clue = widget.clues[i];
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 10),
+                            child: Center(
+                              child: ClueChip(
+                                clue: clue,
+                                index: i,
+                                onTap: widget.helpMode
+                                    ? (explainable
+                                        ? () => widget.onClueExplain!(clue)
+                                        : null)
+                                    : (tappable
+                                        ? () => widget.onClueTap!(clue)
+                                        : null),
+                                tooltip: widget.helpMode
+                                    ? (explainable
+                                        ? l10n.clueMeaningHint
+                                        : null)
+                                    : (tappable
+                                        ? l10n.clueMoveTo(target)
+                                        : null),
+                                emphasized: widget.helpMode && explainable,
+                              ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -124,6 +167,20 @@ class _ClueBarState extends State<ClueBar> {
       ],
     );
   }
+}
+
+/// Lets the horizontal clue list be dragged with the mouse, not only via the
+/// scrollbar or the mouse wheel (the legacy web UI allowed drag-scrolling).
+class _MouseDragScrollBehavior extends MaterialScrollBehavior {
+  const _MouseDragScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.trackpad,
+      };
 }
 
 class _ProgressRing extends StatelessWidget {

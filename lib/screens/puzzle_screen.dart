@@ -14,8 +14,11 @@ import 'package:consistency/services/progress_service.dart';
 import 'package:consistency/widgets/board_widget.dart';
 import 'package:consistency/widgets/cell_popup.dart';
 import 'package:consistency/widgets/clue_bar.dart';
+import 'package:consistency/widgets/clue_legend.dart';
+import 'package:consistency/widgets/clue_meaning_card.dart';
 import 'package:consistency/widgets/confetti_overlay.dart';
 import 'package:consistency/widgets/game_scaffold.dart';
+import 'package:consistency/widgets/intro_coachmarks.dart';
 
 /// Shared "Bad Choice" warning; the message depends on the action context:
 /// placing a wrong item vs eliminating the correct one.
@@ -86,6 +89,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   bool _loading = true;
   String? _error;
   int _progress = 0;
+  bool _showIntro = false;
+  bool _helpMode = false;
+  final GlobalKey<State<StatefulWidget>> _boardKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _clueBarKey = GlobalKey();
 
   @override
   void initState() {
@@ -104,8 +111,89 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         _puzzle = game.puzzle!;
         _board = game.board!;
         _progress = _board!.progress();
+        _showIntro = !(game.settings['intro'] ?? false);
       }
     });
+  }
+
+  void _finishIntro() {
+    context.read<GameProvider>().setSetting('intro', true);
+    setState(() => _showIntro = false);
+  }
+
+  void _showClueMeaning(Clue clue) {
+    final l10n = AppLocalizations.of(context);
+    final index = _activeClues.indexOf(clue);
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Colors.black45,
+      transitionDuration: const Duration(milliseconds: 200),
+      pageBuilder: (context, animation, secondaryAnimation) => Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 380),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ClueMeaningCard(
+                  clue: clue,
+                  colorIndex: index < 0 ? 0 : index,
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(l10n.ok),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _toggleHelpMode() {
+    _play('click');
+    setState(() => _helpMode = !_helpMode);
+  }
+
+  void _showClueLegend() {
+    final l10n = AppLocalizations.of(context);
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Colors.black45,
+      transitionDuration: const Duration(milliseconds: 200),
+      pageBuilder: (context, animation, secondaryAnimation) => Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 380),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const ClueLegend(),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(l10n.ok),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _play(String name) => AudioService.instance.play(name);
@@ -233,10 +321,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
     if (result && mounted) {
       _play('win');
-      ProgressService.instance.setProgress(
+      await ProgressService.instance.setProgress(
         widget.packIndex, widget.gridIndex, widget.puzzleIndex, 100,
       );
-      ProgressService.instance.saveBoard(
+      await ProgressService.instance.saveBoard(
         widget.packIndex, widget.gridIndex, widget.puzzleIndex,
         List.generate(_board!.h, (_) => List.generate(_board!.w, (_) => <Map<String, dynamic>>[])),
       );
@@ -568,7 +656,49 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final sel = _selected;
     final selectedItem = sel?.item;
 
-    return GameScaffold(
+    final content = Column(
+      children: [
+        Expanded(
+          flex: 4,
+          child: Center(
+            child: Padding(
+              key: _boardKey,
+              padding: const EdgeInsets.all(12),
+              child: BoardWidget(
+                board: _board!,
+                selectedX: sel?.x,
+                selectedY: sel?.y,
+                selectedV: selectedItem?.v,
+                highlightedCellKeys: _highlightedCells,
+                onCellTap: _onCellTap,
+                highlightKeys: _highlightKeys,
+              ),
+            ),
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: Divider(),
+        ),
+        Expanded(
+          key: _clueBarKey,
+          flex: 2,
+          child: ClueBar(
+            show: _board!.clueShow,
+            onShowChanged: (value) => setState(() => _board!.clueShow = value),
+            clues: _activeClues,
+            progress: _progress,
+            onClueTap: _moveClue,
+            onClueExplain: _showClueMeaning,
+            helpMode: _helpMode,
+            onHelpToggle: _toggleHelpMode,
+            onLegendTap: _showClueLegend,
+          ),
+        ),
+      ],
+    );
+
+    final scaffold = GameScaffold(
       appBar: AppBar(
         title: Text(l10n.puzzleTitle(widget.puzzleIndex + 1)),
         actions: [
@@ -584,41 +714,23 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: content,
+    );
+
+    if (_showIntro) {
+      return Stack(
         children: [
-          Expanded(
-            flex: 4,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: BoardWidget(
-                  board: _board!,
-                  selectedX: sel?.x,
-                  selectedY: sel?.y,
-                  selectedV: selectedItem?.v,
-                  highlightedCellKeys: _highlightedCells,
-                  onCellTap: _onCellTap,
-                  highlightKeys: _highlightKeys,
-                ),
-              ),
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Divider(),
-          ),
-          Expanded(
-            flex: 2,
-            child: ClueBar(
-              show: _board!.clueShow,
-              onShowChanged: (value) => setState(() => _board!.clueShow = value),
-              clues: _activeClues,
-              progress: _progress,
-              onClueTap: _moveClue,
+          scaffold,
+          Positioned.fill(
+            child: IntroCoachMarks(
+              boardKey: _boardKey,
+              clueBarKey: _clueBarKey,
+              onDone: _finishIntro,
             ),
           ),
         ],
-      ),
-    );
+      );
+    }
+    return scaffold;
   }
 }

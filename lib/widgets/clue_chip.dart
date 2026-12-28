@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:consistency/l10n/app_localizations.dart';
 import 'package:consistency/models/puzzle_data.dart';
+import 'package:consistency/theme.dart';
 import 'package:consistency/widgets/item_tile.dart';
 
 /// Console colors of the old clue gradient, mapped per clue index.
@@ -38,6 +39,7 @@ class ClueChip extends StatelessWidget {
   final double itemSize;
   final VoidCallback? onTap;
   final String? tooltip;
+  final bool emphasized;
 
   const ClueChip({
     super.key,
@@ -46,6 +48,7 @@ class ClueChip extends StatelessWidget {
     this.itemSize = 40,
     this.onTap,
     this.tooltip,
+    this.emphasized = false,
   });
 
   @override
@@ -104,6 +107,24 @@ class ClueChip extends StatelessWidget {
       ),
     );
 
+    // Help-mode affordance: an amber ring tells the player the chip can be
+    // tapped to explain the rule instead of moving it between lists.
+    if (emphasized) {
+      chip = Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: kHintAmber, width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: kHintAmber.withValues(alpha: 0.55),
+              blurRadius: 8,
+            ),
+          ],
+        ),
+        child: chip,
+      );
+    }
+
     if (onTap != null) {
       chip = Tooltip(
         message: tooltip ?? l10n.clueSelect,
@@ -112,7 +133,7 @@ class ClueChip extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             customBorder: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(emphasized ? 18 : 16),
             ),
             child: chip,
           ),

@@ -136,6 +136,51 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clueNoCluesHere => 'Sem pistas nesta lista';
 
   @override
+  String get introBoardTitle => 'O tabuleiro';
+
+  @override
+  String get introBoardMessage =>
+      'Objetivo: um item por célula. As pistas dizem-te qual dos itens pertence a cada célula.';
+
+  @override
+  String get introListsTitle => 'Listas A e B';
+
+  @override
+  String get introListsMessage =>
+      'As pistas estão organizadas em duas listas (A/B), apenas para organização. Toca numa pista para a moveres para a outra lista.';
+
+  @override
+  String get introHelpTitle => 'Ajuda';
+
+  @override
+  String get introHelpMessage =>
+      'Toca no ? ao lado de A/B e depois numa pista para veres o que significa.';
+
+  @override
+  String get helpModeTitle => 'Modo ajuda';
+
+  @override
+  String get clueMeaningTitle => 'O que significa esta pista?';
+
+  @override
+  String get clueMeaningHint => 'Toca para veres o que significa';
+
+  @override
+  String get clueLegendTitle => 'O que significam as pistas?';
+
+  @override
+  String get clueLeftOf => 'está imediatamente à esquerda de';
+
+  @override
+  String get clueNextTo => 'está ao lado de';
+
+  @override
+  String get clueSamePosition => 'está na mesma coluna que';
+
+  @override
+  String get clueMiddle => 'está numa das colunas centrais do seu grupo';
+
+  @override
   String get placeItem => 'Colocar';
 
   @override

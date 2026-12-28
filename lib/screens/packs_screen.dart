@@ -66,7 +66,16 @@ class _PacksScreenState extends State<PacksScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               itemCount: infos.length,
-              itemBuilder: (context, i) => _PackCard(info: infos[i]),
+              itemBuilder: (context, i) => _PackCard(
+                info: infos[i],
+                onReturn: () async {
+                  await context.push('/pack/${infos[i].index}');
+                  if (mounted) {
+                    setState(_load);
+                    await _future;
+                  }
+                },
+              ),
             ),
           );
         },
@@ -85,8 +94,9 @@ class _PackInfo {
 
 class _PackCard extends StatelessWidget {
   final _PackInfo info;
+  final Future<void> Function() onReturn;
 
-  const _PackCard({required this.info});
+  const _PackCard({required this.info, required this.onReturn});
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +108,7 @@ class _PackCard extends StatelessWidget {
       child: Card(
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
-          onTap: () => context.push('/pack/${info.index}'),
+          onTap: onReturn,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(

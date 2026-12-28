@@ -22,7 +22,7 @@ class GameProvider extends ChangeNotifier {
   bool _loading = false;
   String? _error;
 
-  Map<String, dynamic> _settings = {'sounds': true, 'badchoice': true, 'music': false, 'language': 'auto'};
+  Map<String, dynamic> _settings = {'sounds': true, 'badchoice': true, 'music': false, 'language': 'auto', 'intro': false};
 
   PuzzlePack? get pack => _pack;
   Grid? get grid => _grid;

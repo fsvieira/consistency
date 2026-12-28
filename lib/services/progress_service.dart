@@ -90,6 +90,14 @@ class ProgressService {
   ) async =>
       _p.getString(boardKey(packIndex, gridIndex, puzzleIndex));
 
+  Future<void> removeBoard(
+    int packIndex,
+    int gridIndex,
+    int puzzleIndex,
+  ) async {
+    await _p.remove(boardKey(packIndex, gridIndex, puzzleIndex));
+  }
+
   Future<void> saveBoard(
     int packIndex,
     int gridIndex,
@@ -118,6 +126,7 @@ class ProgressService {
       'badchoice': decoded['badchoice'] as bool? ?? true,
       'music': decoded['music'] as bool? ?? false,
       'language': decoded['language'] as String? ?? 'auto',
+      'intro': decoded['intro'] as bool? ?? false,
     };
   }
 

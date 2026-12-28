@@ -135,6 +135,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clueNoCluesHere => 'No clues here';
 
   @override
+  String get introBoardTitle => 'The board';
+
+  @override
+  String get introBoardMessage =>
+      'Goal: one item per cell. The clues tell you which of the items belongs in each cell.';
+
+  @override
+  String get introListsTitle => 'A and B lists';
+
+  @override
+  String get introListsMessage =>
+      'Clues are organized into two lists (A/B), just for organization. Tap a clue to move it to the other list.';
+
+  @override
+  String get introHelpTitle => 'Help';
+
+  @override
+  String get introHelpMessage =>
+      'Tap the ? next to A/B, then tap a clue to see what it means.';
+
+  @override
+  String get helpModeTitle => 'Help mode';
+
+  @override
+  String get clueMeaningTitle => 'What does this clue mean?';
+
+  @override
+  String get clueMeaningHint => 'Tap to see what it means';
+
+  @override
+  String get clueLegendTitle => 'What do the clues mean?';
+
+  @override
+  String get clueLeftOf => 'is immediately to the left of';
+
+  @override
+  String get clueNextTo => 'is next to';
+
+  @override
+  String get clueSamePosition => 'is in the same column as';
+
+  @override
+  String get clueMiddle => 'is in one of the middle columns of its group';
+
+  @override
   String get placeItem => 'Place';
 
   @override
