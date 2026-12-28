@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/widgets.dart';
 import 'package:consistency/models/board.dart';
 import 'package:consistency/models/puzzle_data.dart';
@@ -63,12 +61,17 @@ class GameProvider extends ChangeNotifier {
       final saved = await _progress.getBoard(
         packIndex, gridIndex, puzzleIndex,
       );
-      final board = saved != null
-          ? boardFromProgress(
-              puzzle,
-              List<List<List<Map<String, dynamic>>>>.from(jsonDecode(saved)),
-            )
-          : boardFromPuzzle(puzzle);
+      var board = boardFromPuzzle(puzzle);
+      if (saved != null) {
+        try {
+          board = boardFromProgress(puzzle, ProgressService.decodeBoard(saved));
+        } catch (e) {
+          // Corrupt or stale save: drop it and start fresh instead of
+          // blocking the puzzle with an error.
+          await _progress.removeBoard(packIndex, gridIndex, puzzleIndex);
+          board = boardFromPuzzle(puzzle);
+        }
+      }
 
       _pack = pack;
       _grid = grid;

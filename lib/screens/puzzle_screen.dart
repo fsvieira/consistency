@@ -450,9 +450,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   }
 
   void _toggleHighlightKey(int x, int y, String v) {
-    final key = '$x:$y:$v';
     setState(() {
-      _highlightKeys = _highlightKeys.contains(key) ? {} : {key};
+      _highlightKeys = togglePin(_highlightKeys, x, y, v);
     });
   }
 

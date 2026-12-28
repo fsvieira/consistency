@@ -106,6 +106,18 @@ class ProgressService {
   ) async =>
       _p.getString(boardKey(packIndex, gridIndex, puzzleIndex));
 
+  /// Decodes a stored board JSON string into a fully typed progress snapshot.
+  ///
+  /// `jsonDecode` yields nested `List<dynamic>`, so a plain `List.from` cast
+  /// fails at runtime; each level is converted explicitly.
+  static List<List<List<Map<String, dynamic>>>> decodeBoard(String json) {
+    return (jsonDecode(json) as List)
+        .map((row) => (row as List)
+            .map((cell) => (cell as List).cast<Map<String, dynamic>>())
+            .toList())
+        .toList();
+  }
+
   Future<void> removeBoard(
     int packIndex,
     int gridIndex,

@@ -115,4 +115,33 @@ void main() {
       expect(board.cellTotals[0][0], 1);
     });
   });
+
+  group('togglePin', () {
+    test('pins in different cells coexist', () {
+      final pins = togglePin(togglePin({}, 0, 0, 'var_0_0'), 1, 1, 'var_1_0');
+      expect(pins, {'0:0:var_0_0', '1:1:var_1_0'});
+    });
+
+    test('pinning B in the same cell replaces A', () {
+      var pins = togglePin({}, 0, 0, 'var_0_0');
+      pins = togglePin(pins, 1, 1, 'var_1_0');
+      pins = togglePin(pins, 0, 0, 'var_0_1');
+      expect(pins, {'0:0:var_0_1', '1:1:var_1_0'});
+      expect(pins, isNot(contains('0:0:var_0_0')));
+    });
+
+    test('pinning again removes it', () {
+      var pins = togglePin({}, 0, 0, 'var_0_1');
+      pins = togglePin(pins, 1, 1, 'var_1_0');
+      pins = togglePin(pins, 0, 0, 'var_0_1');
+      expect(pins, isNot(contains('0:0:var_0_1')));
+      expect(pins, contains('1:1:var_1_0'));
+    });
+
+    test('toggle removes only the pin of that cell', () {
+      var pins = togglePin(togglePin({}, 0, 0, 'var_0_0'), 1, 1, 'var_1_0');
+      pins = togglePin(pins, 1, 1, 'var_1_0');
+      expect(pins, {'0:0:var_0_0'});
+    });
+  });
 }

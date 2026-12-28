@@ -73,3 +73,15 @@ CellItem? restore(Board board, int x, int y, String v) {
   board.cellTotals[y][x] = (board.cellTotals[y][x] + 1).clamp(1, board.w);
   return item;
 }
+
+/// Toggles a per-cell pin for item `v` at (x, y). Returns a new set where
+/// each cell holds at most one pin: pinning `v` drops any other pin in the
+/// same cell, and pins in other cells are kept. Passing a pin again removes it.
+Set<String> togglePin(Set<String> pins, int x, int y, String v) {
+  final key = '$x:$y:$v';
+  final withoutCell = {
+    for (final k in pins)
+      if (!k.startsWith('$x:$y:')) k,
+  };
+  return pins.contains(key) ? withoutCell : {...withoutCell, key};
+}
