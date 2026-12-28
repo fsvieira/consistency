@@ -455,6 +455,13 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     });
   }
 
+  void _clearAllHighlights() {
+    if (_highlightKeys.isEmpty) return;
+    _play('click');
+    setState(() => _highlightKeys = {});
+    _refreshPopup();
+  }
+
   /// Removes any highlight in cell (x, y) whose item is no longer visible.
   void _pruneHighlightForCell(int x, int y) {
     if (_board == null || _highlightKeys.isEmpty) return;
@@ -708,6 +715,19 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
             icon: const Icon(Icons.refresh),
             onPressed: _restart,
             tooltip: l10n.restart,
+          ),
+          IconButton(
+            icon: Badge(
+              isLabelVisible: _highlightKeys.isNotEmpty,
+              label: Text('${_highlightKeys.length}'),
+              child: Icon(
+                _highlightKeys.isEmpty
+                    ? Icons.push_pin_outlined
+                    : Icons.push_pin,
+              ),
+            ),
+            tooltip: l10n.clearHighlights,
+            onPressed: _highlightKeys.isEmpty ? null : _clearAllHighlights,
           ),
           IconButton(
             icon: const Icon(Icons.settings),

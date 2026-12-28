@@ -101,7 +101,7 @@ class BoardPainter extends CustomPainter {
   });
 
   static const Color _selection = kSelectionTeal;
-  static const Color _highlightRing = Color(0xFFE09A2E);
+  static const Color _highlightRing = kErrorRed;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -340,6 +340,20 @@ class BoardPainter extends CustomPainter {
       );
     }
 
+    if (highlighted) {
+      final ring = Paint()
+        ..color = _highlightRing
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          rect.inflate(4.5),
+          Radius.circular(r + 4.5),
+        ),
+        ring,
+      );
+    }
+
     if (selected) {
       final outer = Paint()
         ..color = _selection.withValues(alpha: 0.4)
@@ -354,18 +368,6 @@ class BoardPainter extends CustomPainter {
       );
       final ring = Paint()
         ..color = _selection
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          rect.inflate(2.5),
-          Radius.circular(r + 3),
-        ),
-        ring,
-      );
-    } else if (highlighted) {
-      final ring = Paint()
-        ..color = _highlightRing
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5;
       canvas.drawRRect(

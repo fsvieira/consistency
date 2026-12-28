@@ -6,6 +6,7 @@
   "restart": "Recomeçar",
   "restartPuzzle": "Recomeçar o puzzle?",
   "highlightItem": "Destacar",
+  "clearHighlights": "Limpar destaques",
   "puzzleTitle": "Puzzle {n}",
   "errorLoadingPuzzle": "Erro ao carregar o puzzle",
   "errorPrefix": "Erro: ",

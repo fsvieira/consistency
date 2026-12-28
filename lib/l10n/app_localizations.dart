@@ -131,6 +131,12 @@ abstract class AppLocalizations {
   /// **'Highlight'**
   String get highlightItem;
 
+  /// No description provided for @clearHighlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear highlights'**
+  String get clearHighlights;
+
   /// No description provided for @puzzleTitle.
   ///
   /// In en, this message translates to:

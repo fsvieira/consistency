@@ -1,8 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:consistency/models/board.dart';
+import 'package:consistency/models/puzzle_data.dart';
 import 'package:consistency/widgets/board_widget.dart';
 
 void main() {
   const side = 100.0;
+
+  final board = boardFromPuzzle(
+    Puzzle(
+      solution: const [
+        ['var_0_0', 'var_0_1'],
+        ['var_1_1', 'var_1_0'],
+      ],
+      clues: const [],
+    ),
+  );
 
   group('cardOffsets', () {
     test('count 1 keeps the single centered card', () {
@@ -112,6 +124,28 @@ void main() {
       expect(cardSide(4, side), side * 0.44);
       expect(cardSide(5, side), side * 0.44);
       expect(cardSide(6, side), side * 0.44);
+    });
+  });
+
+  group('BoardPainter.shouldRepaint', () {
+    BoardPainter painterWith(Set<String> highlightKeys) => BoardPainter(
+          board: board,
+          highlightKeys: highlightKeys,
+        );
+
+    test('repaints when highlightKeys differ in either direction', () {
+      final pinned = painterWith({'0:0:var_0_0'});
+      final empty = painterWith({});
+      expect(pinned.shouldRepaint(empty), isTrue);
+      expect(empty.shouldRepaint(pinned), isTrue);
+    });
+
+    test('does not repaint when highlightKeys are equal', () {
+      final keys = {'0:0:var_0_0'};
+      final a = painterWith(keys);
+      final b = painterWith(keys);
+      expect(a.shouldRepaint(b), isFalse);
+      expect(b.shouldRepaint(a), isFalse);
     });
   });
 }

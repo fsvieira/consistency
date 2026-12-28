@@ -28,6 +28,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get highlightItem => 'Destacar';
 
   @override
+  String get clearHighlights => 'Limpar destaques';
+
+  @override
   String puzzleTitle(Object n) {
     return 'Puzzle $n';
   }
