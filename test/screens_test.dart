@@ -77,17 +77,20 @@ void main() {
     expect(find.byIcon(Icons.more_horiz), findsNWidgets(2));
   });
 
-  testWidgets('ClueBar shows empty hint and no F segment', (tester) async {
+  testWidgets('ClueBar shows a single segment with counters and no F segment',
+      (tester) async {
     await tester.pumpWidget(_wrap(SizedBox(
       height: 300,
       child: ClueBar(
-        show: 'A',
-        onShowChanged: (_) {},
-        clues: const [],
+        cluesA: const [],
+        cluesB: const [],
         progress: 42,
       ),
     )));
-    expect(find.text('No clues here'), findsOneWidget);
+    expect(find.text('To check (0)'), findsOneWidget);
+    expect(find.textContaining('Checked'), findsNothing);
+    expect(find.text('All clues checked! Move one back if you still need '
+        'it.'), findsOneWidget);
     expect(find.text('42%'), findsOneWidget);
     expect(find.text('F'), findsNothing);
   });

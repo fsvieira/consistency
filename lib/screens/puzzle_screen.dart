@@ -123,7 +123,9 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   void _showClueMeaning(Clue clue) {
     final l10n = AppLocalizations.of(context);
-    final index = _activeClues.indexOf(clue);
+    final index = _board!.cluesA.contains(clue)
+        ? _board!.cluesA.indexOf(clue)
+        : _board!.cluesB.indexOf(clue);
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -390,15 +392,6 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     );
   }
 
-  List<Clue> get _activeClues {
-    if (_board == null) return [];
-    switch (_board!.clueShow) {
-      case 'B': return _board!.cluesB;
-      default:
-        return _board!.cluesA;
-    }
-  }
-
   /// Cells to highlight based on the selected item and its clue relationships.
   Set<int> _computeHighlightedCells() {
     final sel = _selected?.item;
@@ -622,14 +615,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     if (_board == null) return;
     _play('click');
     setState(() {
-      if (_board!.clueShow == 'A') {
-        _board!.cluesA.remove(clue);
+      if (_board!.cluesA.remove(clue)) {
         _board!.cluesB.add(clue);
-        if (_board!.cluesA.isEmpty) _board!.clueShow = 'B';
-      } else if (_board!.clueShow == 'B') {
-        _board!.cluesB.remove(clue);
+      } else if (_board!.cluesB.remove(clue)) {
         _board!.cluesA.add(clue);
-        if (_board!.cluesB.isEmpty) _board!.clueShow = 'A';
       }
     });
   }
@@ -684,9 +673,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
           key: _clueBarKey,
           flex: 2,
           child: ClueBar(
-            show: _board!.clueShow,
-            onShowChanged: (value) => setState(() => _board!.clueShow = value),
-            clues: _activeClues,
+            cluesA: _board!.cluesA,
+            cluesB: _board!.cluesB,
             progress: _progress,
             onClueTap: _moveClue,
             onClueExplain: _showClueMeaning,

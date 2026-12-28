@@ -124,15 +124,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String clueMoveTo(Object target) {
-    return 'Move to $target';
-  }
+  String get clueListATitle => 'To check';
+
+  @override
+  String get clueListBTitle => 'Checked';
+
+  @override
+  String get clueListAEmpty =>
+      'All clues checked! Move one back if you still need it.';
+
+  @override
+  String get clueListBEmpty =>
+      'Nothing checked yet. Tap a clue in the other list to move it here.';
+
+  @override
+  String get clueCheckMove => 'Mark as checked';
+
+  @override
+  String get clueUncheckMove => 'Move back to To check';
 
   @override
   String get clueSelect => 'Select clue';
-
-  @override
-  String get clueNoCluesHere => 'No clues here';
 
   @override
   String get introBoardTitle => 'The board';
@@ -142,18 +154,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Goal: one item per cell. The clues tell you which of the items belongs in each cell.';
 
   @override
-  String get introListsTitle => 'A and B lists';
+  String get introListsTitle => 'Clue lists';
 
   @override
   String get introListsMessage =>
-      'Clues are organized into two lists (A/B), just for organization. Tap a clue to move it to the other list.';
+      'Clues are split between To check and Checked. Tap a clue to move it to the other list.';
 
   @override
   String get introHelpTitle => 'Help';
 
   @override
   String get introHelpMessage =>
-      'Tap the ? next to A/B, then tap a clue to see what it means.';
+      'Tap the ? in the clue bar, then tap a clue to see what it means.';
 
   @override
   String get helpModeTitle => 'Help mode';

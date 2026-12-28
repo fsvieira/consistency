@@ -70,7 +70,7 @@ void main() {
 
       await tester.tap(find.text('OK'));
       await tester.pump();
-      expect(find.text('A and B lists'), findsOneWidget);
+      expect(find.text('Clue lists'), findsOneWidget);
       expect(find.text('2/3'), findsOneWidget);
 
       await tester.tap(find.text('OK'));
@@ -137,9 +137,8 @@ void main() {
         body: SizedBox(
           height: 300,
           child: ClueBar(
-            show: 'A',
-            onShowChanged: (_) {},
-            clues: [clue],
+            cluesA: [clue],
+            cluesB: const [],
             progress: 10,
             helpMode: true,
             onClueTap: (_) => moved++,
@@ -167,9 +166,8 @@ void main() {
         body: SizedBox(
           height: 300,
           child: ClueBar(
-            show: 'A',
-            onShowChanged: (_) {},
-            clues: [clue],
+            cluesA: [clue],
+            cluesB: const [],
             progress: 10,
             onClueTap: (c) => moved++,
             onClueExplain: (c) => explained = c,
@@ -216,7 +214,7 @@ void main() {
         expect(find.text('The board'), findsOneWidget);
         await tester.tap(find.text('OK'));
         await tester.pump(const Duration(milliseconds: 100));
-        expect(find.text('A and B lists'), findsOneWidget);
+        expect(find.text('Clue lists'), findsOneWidget);
         await tester.tap(find.text('OK'));
         await tester.pump(const Duration(milliseconds: 100));
         expect(find.text('Help'), findsOneWidget);

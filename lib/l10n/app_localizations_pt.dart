@@ -125,15 +125,27 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String clueMoveTo(Object target) {
-    return 'Mover para $target';
-  }
+  String get clueListATitle => 'Para verificar';
+
+  @override
+  String get clueListBTitle => 'Verificadas';
+
+  @override
+  String get clueListAEmpty =>
+      'Todas as pistas verificadas! Move uma de volta se ainda precisares dela.';
+
+  @override
+  String get clueListBEmpty =>
+      'Ainda não há pistas verificadas. Toca numa pista da outra lista para a moveres para cá.';
+
+  @override
+  String get clueCheckMove => 'Marcar como verificada';
+
+  @override
+  String get clueUncheckMove => 'Mover de volta para Para verificar';
 
   @override
   String get clueSelect => 'Selecionar pista';
-
-  @override
-  String get clueNoCluesHere => 'Sem pistas nesta lista';
 
   @override
   String get introBoardTitle => 'O tabuleiro';
@@ -143,18 +155,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Objetivo: um item por célula. As pistas dizem-te qual dos itens pertence a cada célula.';
 
   @override
-  String get introListsTitle => 'Listas A e B';
+  String get introListsTitle => 'Listas de pistas';
 
   @override
   String get introListsMessage =>
-      'As pistas estão organizadas em duas listas (A/B), apenas para organização. Toca numa pista para a moveres para a outra lista.';
+      'As pistas estão divididas entre Para verificar e Verificadas. Toca numa pista para a moveres para a outra lista.';
 
   @override
   String get introHelpTitle => 'Ajuda';
 
   @override
   String get introHelpMessage =>
-      'Toca no ? ao lado de A/B e depois numa pista para veres o que significa.';
+      'Toca no ? na barra de pistas e depois numa pista para veres o que significa.';
 
   @override
   String get helpModeTitle => 'Modo ajuda';

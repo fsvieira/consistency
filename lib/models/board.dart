@@ -54,7 +54,6 @@ class Board {
   final List<Clue> cluesAll;
   final List<Clue> cluesA;
   final List<Clue> cluesB;
-  String clueShow; // "A" or "B"
 
   Board({
     required this.w,
@@ -65,7 +64,6 @@ class Board {
     required this.cluesAll,
     required this.cluesA,
     required this.cluesB,
-    this.clueShow = 'A',
   });
 
   int get totalCells => w * h;

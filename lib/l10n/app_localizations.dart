@@ -299,23 +299,47 @@ abstract class AppLocalizations {
   /// **'Puzzle {n}'**
   String puzzleNumber(Object n);
 
-  /// No description provided for @clueMoveTo.
+  /// No description provided for @clueListATitle.
   ///
   /// In en, this message translates to:
-  /// **'Move to {target}'**
-  String clueMoveTo(Object target);
+  /// **'To check'**
+  String get clueListATitle;
+
+  /// No description provided for @clueListBTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked'**
+  String get clueListBTitle;
+
+  /// No description provided for @clueListAEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'All clues checked! Move one back if you still need it.'**
+  String get clueListAEmpty;
+
+  /// No description provided for @clueListBEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing checked yet. Tap a clue in the other list to move it here.'**
+  String get clueListBEmpty;
+
+  /// No description provided for @clueCheckMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as checked'**
+  String get clueCheckMove;
+
+  /// No description provided for @clueUncheckMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move back to To check'**
+  String get clueUncheckMove;
 
   /// No description provided for @clueSelect.
   ///
   /// In en, this message translates to:
   /// **'Select clue'**
   String get clueSelect;
-
-  /// No description provided for @clueNoCluesHere.
-  ///
-  /// In en, this message translates to:
-  /// **'No clues here'**
-  String get clueNoCluesHere;
 
   /// No description provided for @introBoardTitle.
   ///
@@ -332,13 +356,13 @@ abstract class AppLocalizations {
   /// No description provided for @introListsTitle.
   ///
   /// In en, this message translates to:
-  /// **'A and B lists'**
+  /// **'Clue lists'**
   String get introListsTitle;
 
   /// No description provided for @introListsMessage.
   ///
   /// In en, this message translates to:
-  /// **'Clues are organized into two lists (A/B), just for organization. Tap a clue to move it to the other list.'**
+  /// **'Clues are split between To check and Checked. Tap a clue to move it to the other list.'**
   String get introListsMessage;
 
   /// No description provided for @introHelpTitle.
@@ -350,7 +374,7 @@ abstract class AppLocalizations {
   /// No description provided for @introHelpMessage.
   ///
   /// In en, this message translates to:
-  /// **'Tap the ? next to A/B, then tap a clue to see what it means.'**
+  /// **'Tap the ? in the clue bar, then tap a clue to see what it means.'**
   String get introHelpMessage;
 
   /// No description provided for @helpModeTitle.
