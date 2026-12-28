@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Kilo local planning scratch
+.kilo/plans/
+
+# Accidental backup copy of the item set
+assets/res/sets/set_0 (copy)/

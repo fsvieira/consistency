@@ -124,6 +124,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         isBadChoice(_board!, x, y, item.v, placing: true);
     if (bad) {
       _play('alert');
+      _clearSelection();
+      _closePopup();
       await showBadChoiceDialog(context, placing: true);
       return false;
     }
@@ -480,9 +482,6 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
           if (placed) {
             _clearSelection();
             _closePopup();
-          } else {
-            setState(() {});
-            _refreshPopup();
           }
         });
       },
@@ -494,6 +493,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         if (bad &&
             (context.read<GameProvider>().settings['badchoice'] ?? true)) {
           _play('alert');
+          _clearSelection();
+          _closePopup();
           showBadChoiceDialog(context, placing: false);
           return;
         }

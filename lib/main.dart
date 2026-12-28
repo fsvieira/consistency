@@ -7,6 +7,7 @@ import 'package:consistency/screens/packs_screen.dart';
 import 'package:consistency/screens/pack_screen.dart';
 import 'package:consistency/screens/puzzle_screen.dart';
 import 'package:consistency/screens/settings_screen.dart';
+import 'package:consistency/screens/credits_screen.dart';
 import 'package:consistency/theme.dart';
 
 Future<void> main() async {
@@ -81,6 +82,10 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/settings',
       pageBuilder: (context, state) => _fadeSlidePage(() => const SettingsScreen()),
+    ),
+    GoRoute(
+      path: '/credits',
+      pageBuilder: (context, state) => _fadeSlidePage(() => const CreditsScreen()),
     ),
   ],
 );

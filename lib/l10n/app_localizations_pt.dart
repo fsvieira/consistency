@@ -146,4 +146,64 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get hiddenItem => 'Item oculto';
+
+  @override
+  String get credits => 'Créditos';
+
+  @override
+  String get creditsAuthor => 'Autor';
+
+  @override
+  String get creditsGame => 'Jogo';
+
+  @override
+  String get creditsAppIcon => 'Ícone da app';
+
+  @override
+  String get creditsMusic => 'Música';
+
+  @override
+  String get creditsSetImages => 'Imagens do set';
+
+  @override
+  String get creditsSetImagesNote => 'Geradas pelo Google Gemini';
+
+  @override
+  String get creditsSplash => 'Ecrã inicial e design';
+
+  @override
+  String get creditsLegacy => 'Legado';
+
+  @override
+  String get creditsGameItemGraphics => 'Gráficos de itens do jogo';
+
+  @override
+  String get creditsCandy => 'Gráficos de itens do jogo (Chocolates)';
+
+  @override
+  String get creditsOldMusic => 'Música antiga';
+
+  @override
+  String get creditsLoadingIcon => 'Ícone de carregamento';
+
+  @override
+  String get creditsNoneItemIcon => 'Ícone do item vazio';
+
+  @override
+  String get creditsSounds => 'Efeitos sonoros';
+
+  @override
+  String get creditsSoundClick => 'Efeitos sonoros – Clique';
+
+  @override
+  String get creditsSoundShowHide => 'Efeitos sonoros – Mostrar/Ocultar item';
+
+  @override
+  String get creditsSoundAlerts => 'Efeitos sonoros – Alertas';
+
+  @override
+  String get creditsSoundFlip => 'Efeitos sonoros – Virar';
+
+  @override
+  String get creditsSoundWin => 'Efeitos sonoros – Vitória';
 }

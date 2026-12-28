@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:consistency/l10n/app_localizations.dart';
 import 'package:consistency/providers/game_provider.dart';
@@ -59,6 +60,16 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const Divider(endIndent: 16, indent: 16),
                   _LanguagePicker(language: game.language),
+                  const Divider(endIndent: 16, indent: 16),
+                  ListTile(
+                    leading: const Icon(Icons.info_outline),
+                    title: Text(
+                      l10n.credits,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/credits'),
+                  ),
                 ],
               ),
             ],

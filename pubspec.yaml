@@ -128,6 +128,16 @@ flutter_native_splash:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: assets/brand/brand_splash.png
+  image_path: resources/icon.png
   adaptive_icon_background: "#FFF2E2"
-  adaptive_icon_foreground: assets/brand/brand_icon_foreground.png
+  web:
+    generate: true
+    image_path: resources/icon.png
+    background_color: "#FFF2E2"
+    theme_color: "#FFF2E2"
+  windows:
+    generate: true
+    image_path: resources/icon.png
+  macos:
+    generate: true
+    image_path: resources/icon.png

@@ -21,7 +21,7 @@ class AudioService {
   void setMusic(bool value) {
     _musicEnabled = value;
     if (value) {
-      _music.play(AssetSource('res/music/song18_0.mp3'));
+      _music.play(AssetSource('res/music/bookworm.mp3'));
       _music.setReleaseMode(ReleaseMode.loop);
     } else {
       _music.stop();
