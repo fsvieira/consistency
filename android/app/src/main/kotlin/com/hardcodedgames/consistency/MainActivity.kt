@@ -1,4 +1,4 @@
-package com.example.consistency
+package com.hardcodedgames.consistency
 
 import io.flutter.embedding.android.FlutterActivity
 
