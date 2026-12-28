@@ -1,18 +1,18 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:consistency/l10n/app_localizations.dart';
 import 'package:consistency/models/puzzle_data.dart';
 import 'package:consistency/widgets/clue_chip.dart';
 
-/// A/B/F segmented control on top, the visual progress ring beside it, and
+/// A/B segmented control on top, the visual progress ring beside it, and
 /// the horizontally scrolling clue chips below.
 ///
 /// Chips are tappable when [onClueTap] is provided (A/B lists move a clue to
-/// the other list; F list keeps the current filter behaviour).
+/// the other list).
 class ClueBar extends StatefulWidget {
-  final String show; // 'A' | 'B' | 'F'
+  final String show; // 'A' | 'B'
   final ValueChanged<String> onShowChanged;
   final List<Clue> clues;
-  final String? selectedV;
   final int progress;
   final void Function(Clue clue)? onClueTap;
 
@@ -21,7 +21,6 @@ class ClueBar extends StatefulWidget {
     required this.show,
     required this.onShowChanged,
     required this.clues,
-    this.selectedV,
     required this.progress,
     this.onClueTap,
   });
@@ -52,10 +51,10 @@ class _ClueBarState extends State<ClueBar> {
   @override
   Widget build(BuildContext context) {
     final empty = widget.clues.isEmpty;
-    final inFilterMode = widget.show == 'F' && widget.selectedV == null;
     final tappable =
         widget.onClueTap != null && (widget.show == 'A' || widget.show == 'B');
     final target = widget.show == 'A' ? 'B' : 'A';
+    final l10n = AppLocalizations.of(context);
 
     return Column(
       children: [
@@ -67,7 +66,6 @@ class _ClueBarState extends State<ClueBar> {
                 segments: const [
                   ButtonSegment(value: 'A', label: Text('A')),
                   ButtonSegment(value: 'B', label: Text('B')),
-                  ButtonSegment(value: 'F', label: Text('F')),
                 ],
                 selected: {widget.show},
                 onSelectionChanged: (values) =>
@@ -86,7 +84,7 @@ class _ClueBarState extends State<ClueBar> {
         const Divider(),
         Expanded(
           child: empty
-              ? _EmptyHint(inFilterMode: inFilterMode)
+              ? const _EmptyHint()
               : Listener(
                   onPointerSignal: _onPointerSignal,
                   child: Scrollbar(
@@ -113,7 +111,7 @@ class _ClueBarState extends State<ClueBar> {
                                   ? () => widget.onClueTap!(clue)
                                   : null,
                               tooltip: tappable
-                                  ? 'Mover para $target'
+                                  ? l10n.clueMoveTo(target)
                                   : null,
                             ),
                           ),
@@ -166,13 +164,12 @@ class _ProgressRing extends StatelessWidget {
 }
 
 class _EmptyHint extends StatelessWidget {
-  final bool inFilterMode;
-
-  const _EmptyHint({required this.inFilterMode});
+  const _EmptyHint();
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -186,9 +183,7 @@ class _EmptyHint extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              inFilterMode
-                  ? 'Selecciona um item do tabuleiro'
-                  : 'Sem pistas nesta lista',
+              l10n.clueNoCluesHere,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: scheme.onSurfaceVariant,

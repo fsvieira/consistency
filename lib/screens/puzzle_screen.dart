@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:consistency/game/cell_actions.dart';
+import 'package:consistency/l10n/app_localizations.dart';
 import 'package:consistency/models/board.dart';
 import 'package:consistency/models/puzzle_data.dart';
 import 'package:consistency/providers/game_provider.dart';
@@ -16,19 +17,46 @@ import 'package:consistency/widgets/clue_bar.dart';
 import 'package:consistency/widgets/confetti_overlay.dart';
 import 'package:consistency/widgets/game_scaffold.dart';
 
-/// Shared "Bad Choice" warning; reduces styling two identical dialogs.
-Future<void> showBadChoiceDialog(BuildContext context) {
+/// Shared "Bad Choice" warning; the message depends on the action context:
+/// placing a wrong item vs eliminating the correct one.
+Future<void> showBadChoiceDialog(BuildContext context, {required bool placing}) {
+  final l10n = AppLocalizations.of(context);
+  var disable = false;
   return showDialog(
     context: context,
-    builder: (_) => AlertDialog(
-      title: const Text('Bad Choice'),
-      content: const Text('This item does not belong here.'),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('OK'),
+    builder: (_) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text(placing
+            ? l10n.badChoicePlaceTitle
+            : l10n.badChoiceEliminateTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(placing
+                ? l10n.badChoicePlaceMessage
+                : l10n.badChoiceEliminateMessage),
+            const SizedBox(height: 12),
+            CheckboxListTile(
+              value: disable,
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.badChoiceDisableAlert),
+              subtitle: Text(l10n.badChoiceReenableInSettings),
+              onChanged: (v) => setState(() => disable = v ?? false),
+            ),
+          ],
         ),
-      ],
+        actions: [
+          TextButton(
+            onPressed: () {
+              if (disable) {
+                context.read<GameProvider>().setSetting('badchoice', false);
+              }
+              Navigator.pop(context);
+            },
+            child: Text(l10n.ok),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -89,19 +117,20 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     super.dispose();
   }
 
-  Future<void> _setItem(int x, int y, CellItem item) async {
-    if (_board == null) return;
+  Future<bool> _setItem(int x, int y, CellItem item) async {
+    if (_board == null) return false;
     final game = context.read<GameProvider>();
     final bad = (game.settings['badchoice'] ?? true) &&
         isBadChoice(_board!, x, y, item.v, placing: true);
     if (bad) {
       _play('alert');
-      await showBadChoiceDialog(context);
-      return;
+      await showBadChoiceDialog(context, placing: true);
+      return false;
     }
     _play('add');
     place(_board!, x, y, item.v);
     _checkBoard();
+    return true;
   }
 
   void _removeItem(int x, int y, CellItem item) {
@@ -215,14 +244,15 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   }
 
   Future<void> _showVictory() {
+    final l10n = AppLocalizations.of(context);
     return showGeneralDialog<void>(
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black45,
       transitionDuration: const Duration(milliseconds: 200),
       pageBuilder: (context, animation, secondaryAnimation) => ConfettiOverlay(
-        title: 'Parabéns!',
-        message: 'Puzzle resolvido!',
+        title: l10n.victoryTitle,
+        message: l10n.victoryMessage,
         onDone: () => Navigator.of(context).pop(),
       ),
     );
@@ -241,13 +271,14 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   void _restart() {
     if (_puzzle == null) return;
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Restart'),
-        content: const Text('Restart the puzzle?'),
+        title: Text(l10n.restart),
+        content: Text(l10n.restartPuzzle),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
@@ -260,7 +291,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                 _saveProgress();
               });
             },
-            child: const Text('Restart'),
+            child: Text(l10n.restart),
           ),
         ],
       ),
@@ -278,13 +309,6 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     if (_board == null) return [];
     switch (_board!.clueShow) {
       case 'B': return _board!.cluesB;
-      case 'F':
-        final sel = _selected?.item;
-        if (sel == null) return [];
-        return _board!.cluesAll.where((c) {
-          return c.type != 'item' &&
-              (c.a.v == sel.v || (c.b != null && c.b!.v == sel.v));
-        }).toList();
       default:
         return _board!.cluesA;
     }
@@ -398,7 +422,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final screenW = MediaQuery.sizeOf(context).width;
     final screenH = MediaQuery.sizeOf(context).height;
     const margin = 12.0;
-    const popupHeight = 176.0;
+    const popupHeight = 220.0;
     final width = math.min(340.0, screenW - margin * 2);
     var left = anchor.dx;
     var top = anchor.dy;
@@ -439,16 +463,27 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     return CellPopup(
       selection: selected,
       candidates: board.cells[y][x],
+      clues: item == null
+          ? const []
+          : [
+              for (final c in board.cluesAll)
+                if (c.a.v == item.v || (c.b != null && c.b!.v == item.v)) c,
+            ],
       canPlace: item != null && canPlace(board, x, y, item.v),
       canHide: item != null && canHide(board, x, y, item.v),
       canRestore: item != null && canRestore(board, x, y, item.v),
       onPlace: () {
         final it = _selected?.item;
         if (it == null) return;
-        _setItem(x, y, it).then((_) {
+        _setItem(x, y, it).then((placed) {
           if (!mounted) return;
-          setState(() {});
-          _refreshPopup();
+          if (placed) {
+            _clearSelection();
+            _closePopup();
+          } else {
+            setState(() {});
+            _refreshPopup();
+          }
         });
       },
       onEliminate: () {
@@ -459,12 +494,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         if (bad &&
             (context.read<GameProvider>().settings['badchoice'] ?? true)) {
           _play('alert');
-          showBadChoiceDialog(context);
+          showBadChoiceDialog(context, placing: false);
           return;
         }
         _removeItem(x, y, it);
-        setState(() {});
-        _refreshPopup();
+        _clearSelection();
+        _closePopup();
       },
       onRestore: () {
         final it = _selected?.item;
@@ -474,10 +509,6 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         _refreshPopup();
       },
       onSelect: (item) => _select(CellSelection(x: x, y: y, item: item)),
-      onClear: () {
-        _clearSelection();
-        _closePopup();
-      },
     );
   }
 
@@ -499,19 +530,20 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_loading) {
       return const GameScaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (_error != null) {
       return GameScaffold(
-        appBar: AppBar(title: const Text('Puzzle')),
-        body: Center(child: Text('Error: $_error')),
+        appBar: AppBar(title: Text(l10n.puzzleTitle(widget.puzzleIndex + 1))),
+        body: Center(child: Text('${l10n.errorPrefix}$_error')),
       );
     }
     if (_board == null || _puzzle == null) {
       return GameScaffold(
-        appBar: AppBar(title: const Text('Puzzle')),
-        body: const Center(child: Text('Erro ao carregar o puzzle')),
+        appBar: AppBar(title: Text(l10n.puzzleTitle(widget.puzzleIndex + 1))),
+        body: Center(child: Text(l10n.errorLoadingPuzzle)),
       );
     }
 
@@ -520,17 +552,22 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
     return GameScaffold(
       appBar: AppBar(
-        title: Text('Puzzle ${widget.puzzleIndex + 1}'),
+        title: Text(l10n.puzzleTitle(widget.puzzleIndex + 1)),
         actions: [
           IconButton(
             icon: Icon(_tryMode ? Icons.lightbulb : Icons.lightbulb_outline),
             onPressed: _toggleTryMode,
-            tooltip: 'Try mode',
+            tooltip: l10n.tryMode,
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _restart,
-            tooltip: 'Restart',
+            tooltip: l10n.restart,
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: l10n.settings,
+            onPressed: () => context.push('/settings'),
           ),
         ],
       ),
@@ -564,7 +601,6 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
               show: _board!.clueShow,
               onShowChanged: (value) => setState(() => _board!.clueShow = value),
               clues: _activeClues,
-              selectedV: selectedItem?.v,
               progress: _progress,
               onClueTap: _moveClue,
             ),

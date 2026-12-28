@@ -7,7 +7,6 @@ class AudioService {
 
   final AudioPlayer _effects = AudioPlayer();
   final AudioPlayer _music = AudioPlayer();
-  final Set<String> _loaded = <String>{};
 
   bool _soundsEnabled = true;
   bool _musicEnabled = false;
@@ -22,7 +21,7 @@ class AudioService {
   void setMusic(bool value) {
     _musicEnabled = value;
     if (value) {
-      _music.play(AssetSource('assets/res/music/song18_0.mp3'));
+      _music.play(AssetSource('res/music/song18_0.mp3'));
       _music.setReleaseMode(ReleaseMode.loop);
     } else {
       _music.stop();
@@ -35,13 +34,9 @@ class AudioService {
     _music.setVolume(_volume);
   }
 
-  Future<void> load(String name, String path) async {
-    _loaded.add(name);
-  }
-
   Future<void> play(String name) async {
-    if (!_soundsEnabled || !_loaded.contains(name)) return;
-    await _effects.play(AssetSource('assets/res/sounds/$name.mp3'));
+    if (!_soundsEnabled) return;
+    await _effects.play(AssetSource('res/sounds/$name.mp3'));
   }
 
   Future<void> stopMusic() => _music.stop();

@@ -54,7 +54,7 @@ class Board {
   final List<Clue> cluesAll;
   final List<Clue> cluesA;
   final List<Clue> cluesB;
-  String clueShow; // "A", "B" or "F"
+  String clueShow; // "A" or "B"
 
   Board({
     required this.w,

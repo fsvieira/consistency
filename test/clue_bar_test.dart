@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:consistency/l10n/app_localizations.dart';
 import 'package:consistency/models/puzzle_data.dart';
 import 'package:consistency/theme.dart';
 import 'package:consistency/widgets/clue_bar.dart';
@@ -7,6 +8,9 @@ import 'package:consistency/widgets/clue_chip.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
       theme: buildLightTheme(),
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SizedBox(height: 300, child: child)),
     );
 
@@ -33,19 +37,17 @@ void main() {
       expect(tapped, same(clue));
     });
 
-    testWidgets('empty hint keeps showing with onClueTap set', (tester) async {
+    testWidgets('F segment is gone; A and B segments exist', (tester) async {
       await tester.pumpWidget(_wrap(ClueBar(
-        show: 'F',
+        show: 'A',
         onShowChanged: (_) {},
         clues: const [],
-        selectedV: null,
         progress: 42,
         onClueTap: (_) {},
       )));
-      expect(
-        find.text('Selecciona um item do tabuleiro'),
-        findsOneWidget,
-      );
+      expect(find.text('F'), findsNothing);
+      expect(find.text('A'), findsOneWidget);
+      expect(find.text('B'), findsOneWidget);
     });
   });
 }

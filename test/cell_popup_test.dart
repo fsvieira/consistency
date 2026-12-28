@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:consistency/game/cell_actions.dart';
+import 'package:consistency/l10n/app_localizations.dart';
 import 'package:consistency/models/board.dart';
 import 'package:consistency/models/puzzle_data.dart';
 import 'package:consistency/theme.dart';
 import 'package:consistency/widgets/cell_popup.dart';
+import 'package:consistency/widgets/clue_chip.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
       theme: buildLightTheme(),
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: Center(child: child)),
     );
 
@@ -20,6 +25,7 @@ Widget _popup({
   required bool canPlace,
   required bool canHide,
   required bool canRestore,
+  List<Clue> clues = const [],
   VoidCallback? onPlace,
   VoidCallback? onEliminate,
   VoidCallback? onRestore,
@@ -27,6 +33,7 @@ Widget _popup({
   return CellPopup(
     selection: selection,
     candidates: candidates,
+    clues: clues,
     canPlace: canPlace,
     canHide: canHide,
     canRestore: canRestore,
@@ -34,7 +41,6 @@ Widget _popup({
     onEliminate: onEliminate ?? () {},
     onRestore: onRestore ?? () {},
     onSelect: (_) {},
-    onClear: () {},
   );
 }
 
@@ -62,7 +68,7 @@ void main() {
         onPlace: () => placeCalls++,
       )));
 
-      await tester.tap(find.text('Colocar'));
+      await tester.tap(find.text('Place'));
       await tester.pump();
       expect(placeCalls, 0);
     });
@@ -88,7 +94,7 @@ void main() {
         onEliminate: () => eliminateCalls++,
       )));
 
-      await tester.tap(find.text('Eliminar'));
+      await tester.tap(find.text('Eliminate'));
       await tester.pump();
       expect(eliminateCalls, 1);
     });
@@ -114,7 +120,7 @@ void main() {
         onRestore: () => restoreCalls++,
       )));
 
-      await tester.tap(find.text('Repor'));
+      await tester.tap(find.text('Restore'));
       await tester.pump();
       expect(restoreCalls, 1);
     });
@@ -156,6 +162,9 @@ void main() {
     CellItem? selected;
     await tester.pumpWidget(MaterialApp(
       theme: buildLightTheme(),
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Center(
         child: CellPopup(
           selection: _selection(0, 0, first),
@@ -167,7 +176,6 @@ void main() {
           onEliminate: () {},
           onRestore: () {},
           onSelect: (item) => selected = item,
-          onClear: () {},
         ),
       ),
     ));
@@ -175,5 +183,53 @@ void main() {
     await tester.tap(find.byType(CandidateTile).last);
     await tester.pump();
     expect(selected?.v, candidate.v);
+  });
+
+  testWidgets('clues of the selected item render as chips', (tester) async {
+    final clue = Clue(
+      type: 'immediately to the left of',
+      a: ClueRef(v: 'var_0_0', y: 0),
+      b: ClueRef(v: 'var_0_1', y: 0),
+    );
+    final board = boardFromPuzzle(Puzzle(
+      solution: const [
+        ['var_0_0', 'var_0_1'],
+        ['var_1_1', 'var_1_0'],
+      ],
+      clues: [clue],
+    ));
+    final item = findItem(board, 0, 0, 'var_0_0')!;
+
+    await tester.pumpWidget(_wrap(_popup(
+      selection: _selection(0, 0, item),
+      candidates: board.cells[0][0],
+      canPlace: true,
+      canHide: true,
+      canRestore: false,
+      clues: [clue],
+    )));
+
+    expect(find.byType(ClueChip), findsOneWidget);
+  });
+
+  testWidgets('no clue row when the item has no clues', (tester) async {
+    final board = boardFromPuzzle(Puzzle(
+      solution: const [
+        ['var_0_0', 'var_0_1'],
+        ['var_1_1', 'var_1_0'],
+      ],
+      clues: const [],
+    ));
+    final item = findItem(board, 0, 0, 'var_0_0')!;
+
+    await tester.pumpWidget(_wrap(_popup(
+      selection: _selection(0, 0, item),
+      candidates: board.cells[0][0],
+      canPlace: true,
+      canHide: true,
+      canRestore: false,
+    )));
+
+    expect(find.byType(ClueChip), findsNothing);
   });
 }

@@ -1,0 +1,149 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get appTitle => 'Consistency';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get restart => 'Recomeçar';
+
+  @override
+  String get restartPuzzle => 'Recomeçar o puzzle?';
+
+  @override
+  String get tryMode => 'Modo de teste';
+
+  @override
+  String puzzleTitle(Object n) {
+    return 'Puzzle $n';
+  }
+
+  @override
+  String get errorLoadingPuzzle => 'Erro ao carregar o puzzle';
+
+  @override
+  String get errorPrefix => 'Erro: ';
+
+  @override
+  String get victoryTitle => 'Parabéns!';
+
+  @override
+  String get victoryMessage => 'Puzzle resolvido!';
+
+  @override
+  String get continue_ => 'Continuar';
+
+  @override
+  String get badChoicePlaceTitle => 'Escolha errada';
+
+  @override
+  String get badChoicePlaceMessage => 'Este item não pertence a esta célula.';
+
+  @override
+  String get badChoiceEliminateTitle => 'Escolha errada';
+
+  @override
+  String get badChoiceEliminateMessage =>
+      'Este é o item correto desta célula. Eliminá-lo é uma escolha errada.';
+
+  @override
+  String get settings => 'Definições';
+
+  @override
+  String get sounds => 'Sons';
+
+  @override
+  String get badChoiceAlert => 'Aviso de escolha errada';
+
+  @override
+  String get badChoiceAlertSubtitle =>
+      'Avisar ao colocar ou eliminar um item errado';
+
+  @override
+  String get badChoiceDisableAlert => 'Não voltar a mostrar este aviso';
+
+  @override
+  String get badChoiceReenableInSettings =>
+      'Podes voltar a activá-lo nas Definições.';
+
+  @override
+  String get backgroundMusic => 'Música de fundo';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get languageSubtitle => 'Segue a língua do dispositivo';
+
+  @override
+  String get languageAuto => 'Automático';
+
+  @override
+  String get languagePortugues => 'Português';
+
+  @override
+  String get languageEnglish => 'Inglês';
+
+  @override
+  String get packsTitle => 'Consistency';
+
+  @override
+  String get packTitle => 'Pacote';
+
+  @override
+  String packNumber(Object n) {
+    return 'Pacote $n';
+  }
+
+  @override
+  String gridSizeTitle(Object h, Object w) {
+    return 'Grelha $w×$h';
+  }
+
+  @override
+  String puzzlesCount(Object total) {
+    return '$total puzzles';
+  }
+
+  @override
+  String puzzleNumber(Object n) {
+    return 'Puzzle $n';
+  }
+
+  @override
+  String clueMoveTo(Object target) {
+    return 'Mover para $target';
+  }
+
+  @override
+  String get clueSelect => 'Selecionar pista';
+
+  @override
+  String get clueNoCluesHere => 'Sem pistas nesta lista';
+
+  @override
+  String get placeItem => 'Colocar';
+
+  @override
+  String get eliminateItem => 'Eliminar';
+
+  @override
+  String get restoreItem => 'Repor';
+
+  @override
+  String get hiddenItem => 'Item oculto';
+}

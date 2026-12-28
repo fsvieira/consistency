@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:consistency/l10n/app_localizations.dart';
+import 'package:consistency/main.dart';
 import 'package:consistency/models/puzzle_data.dart';
 import 'package:consistency/providers/game_provider.dart';
 import 'package:consistency/screens/settings_screen.dart';
@@ -12,6 +14,9 @@ import 'package:consistency/widgets/item_tile.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
       theme: buildLightTheme(),
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: child,
     );
 
@@ -68,22 +73,19 @@ void main() {
     expect(find.byIcon(Icons.more_horiz), findsNWidgets(2));
   });
 
-  testWidgets('ClueBar shows F empty hint when nothing selected', (tester) async {
+  testWidgets('ClueBar shows empty hint and no F segment', (tester) async {
     await tester.pumpWidget(_wrap(SizedBox(
       height: 300,
       child: ClueBar(
-        show: 'F',
+        show: 'A',
         onShowChanged: (_) {},
         clues: const [],
-        selectedV: null,
         progress: 42,
       ),
     )));
-    expect(
-      find.text('Selecciona um item do tabuleiro'),
-      findsOneWidget,
-    );
+    expect(find.text('No clues here'), findsOneWidget);
     expect(find.text('42%'), findsOneWidget);
+    expect(find.text('F'), findsNothing);
   });
 
   testWidgets('SettingsScreen renders settings card', (tester) async {
@@ -93,5 +95,28 @@ void main() {
     )));
     expect(find.text('Sounds'), findsOneWidget);
     expect(find.text('Background music'), findsOneWidget);
+  });
+
+  group('resolveAppLocale', () {
+    final supported = AppLocalizations.supportedLocales;
+
+    test('pt-PT resolves to pt', () {
+      expect(resolveAppLocale(const Locale('pt', 'PT'), supported),
+          const Locale('pt'));
+    });
+
+    test('fr-FR resolves to en', () {
+      expect(resolveAppLocale(const Locale('fr', 'FR'), supported),
+          const Locale('en'));
+    });
+
+    test('en-US resolves to en', () {
+      expect(resolveAppLocale(const Locale('en', 'US'), supported),
+          const Locale('en'));
+    });
+
+    test('null locale resolves to en', () {
+      expect(resolveAppLocale(null, supported), const Locale('en'));
+    });
   });
 }
