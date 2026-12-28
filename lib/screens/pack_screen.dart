@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:consistency/l10n/app_localizations.dart';
 import 'package:consistency/models/puzzle_data.dart';
 import 'package:consistency/services/progress_service.dart';
 import 'package:consistency/services/puzzle_pack_service.dart';
@@ -38,8 +39,9 @@ class _PackScreenState extends State<PackScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GameScaffold(
-      appBar: AppBar(title: const Text('Pack')),
+      appBar: AppBar(title: Text(l10n.packTitle)),
       body: FutureBuilder<PuzzlePack>(
         future: _future,
         builder: (context, snapshot) {
@@ -47,7 +49,7 @@ class _PackScreenState extends State<PackScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
+            return Center(child: Text('${l10n.errorPrefix}${snapshot.error}'));
           }
           final pack = snapshot.data!;
           return RefreshIndicator(
@@ -89,6 +91,7 @@ class _GridTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = grid.puzzles.length;
+    final l10n = AppLocalizations.of(context);
     var sum = 0;
     var count = 0;
     progressMap.forEach((key, value) {
@@ -117,11 +120,11 @@ class _GridTile extends StatelessWidget {
             ),
           ),
           title: Text(
-            '${grid.w}×${grid.h} grid',
+            l10n.gridSizeTitle(grid.w, grid.h),
             style: const TextStyle(fontWeight: FontWeight.w800),
           ),
           subtitle: Text(
-            '$total puzzles',
+            l10n.puzzlesCount(total),
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           trailing: done
@@ -191,13 +194,14 @@ class _PuzzleTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final done = pct >= 100;
+    final l10n = AppLocalizations.of(context);
     return ListTile(
       dense: true,
       leading: Icon(
         done ? Icons.check_circle : Icons.circle_outlined,
         color: done ? const Color(0xFF43B581) : scheme.outlineVariant,
       ),
-      title: Text('Puzzle $number'),
+      title: Text(l10n.puzzleNumber(number)),
       trailing: done
           ? null
           : (pct > 0

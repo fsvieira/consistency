@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:consistency/l10n/app_localizations.dart';
 import 'package:consistency/services/progress_service.dart';
 import 'package:consistency/services/puzzle_pack_service.dart';
 import 'package:consistency/widgets/game_scaffold.dart';
@@ -37,8 +38,18 @@ class _PacksScreenState extends State<PacksScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GameScaffold(
-      appBar: AppBar(title: const Text('Consistency')),
+      appBar: AppBar(
+        title: Text(l10n.packsTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: l10n.settings,
+            onPressed: () => context.push('/settings'),
+          ),
+        ],
+      ),
       body: FutureBuilder<List<_PackInfo>>(
         future: _future,
         builder: (context, snapshot) {
@@ -81,6 +92,7 @@ class _PackCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final done = info.pct >= 100;
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Card(
@@ -121,7 +133,7 @@ class _PackCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Pack ${info.index + 1}',
+                        l10n.packNumber(info.index + 1),
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
@@ -129,7 +141,7 @@ class _PackCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${info.total} puzzles',
+                        l10n.puzzlesCount(info.total),
                         style: TextStyle(
                           color: scheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,

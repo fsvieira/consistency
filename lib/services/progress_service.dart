@@ -110,20 +110,18 @@ class ProgressService {
     }
   }
 
-  Map<String, bool> getSettings() {
+  Map<String, dynamic> getSettings() {
     final raw = _p.getString(settingsKey);
-    if (raw == null) {
-      return {'sounds': true, 'badchoice': true, 'music': false};
-    }
-    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    final decoded = raw == null ? <String, dynamic>{} : jsonDecode(raw) as Map<String, dynamic>;
     return {
       'sounds': decoded['sounds'] as bool? ?? true,
       'badchoice': decoded['badchoice'] as bool? ?? true,
       'music': decoded['music'] as bool? ?? false,
+      'language': decoded['language'] as String? ?? 'auto',
     };
   }
 
-  Future<void> saveSettings(Map<String, bool> settings) async {
+  Future<void> saveSettings(Map<String, dynamic> settings) async {
     await _p.setString(settingsKey, jsonEncode(settings));
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:consistency/l10n/app_localizations.dart';
 import 'package:consistency/providers/game_provider.dart';
 import 'package:consistency/services/audio_service.dart';
 import 'package:consistency/widgets/game_scaffold.dart';
@@ -9,8 +10,9 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GameScaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l10n.settings)),
       body: Consumer<GameProvider>(
         builder: (context, game, child) {
           final settings = game.settings;
@@ -21,9 +23,9 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   SwitchListTile(
                     secondary: const Icon(Icons.volume_up),
-                    title: const Text(
-                      'Sounds',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                    title: Text(
+                      l10n.sounds,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     value: settings['sounds'] ?? true,
                     onChanged: (v) {
@@ -34,20 +36,20 @@ class SettingsScreen extends StatelessWidget {
                   const Divider(endIndent: 16, indent: 16),
                   SwitchListTile(
                     secondary: const Icon(Icons.lightbulb_outline),
-                    title: const Text(
-                      'Bad choice alert',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                    title: Text(
+                      l10n.badChoiceAlert,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    subtitle: const Text('Warn when placing a wrong item'),
+                    subtitle: Text(l10n.badChoiceAlertSubtitle),
                     value: settings['badchoice'] ?? true,
                     onChanged: (v) => game.setSetting('badchoice', v),
                   ),
                   const Divider(endIndent: 16, indent: 16),
                   SwitchListTile(
                     secondary: const Icon(Icons.music_note),
-                    title: const Text(
-                      'Background music',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                    title: Text(
+                      l10n.backgroundMusic,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     value: settings['music'] ?? false,
                     onChanged: (v) {
@@ -55,11 +57,73 @@ class SettingsScreen extends StatelessWidget {
                       AudioService.instance.setMusic(v);
                     },
                   ),
+                  const Divider(endIndent: 16, indent: 16),
+                  _LanguagePicker(language: game.language),
                 ],
               ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _LanguagePicker extends StatelessWidget {
+  final String language;
+
+  const _LanguagePicker({required this.language});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final game = context.read<GameProvider>();
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.language),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  l10n.language,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SegmentedButton<String>(
+            segments: [
+              ButtonSegment(
+                value: 'auto',
+                label: Text(l10n.languageAuto),
+              ),
+              ButtonSegment(value: 'pt', label: const Text('PT')),
+              ButtonSegment(value: 'en', label: const Text('EN')),
+            ],
+            selected: {language},
+            onSelectionChanged: (values) => game.setLanguage(values.first),
+            showSelectedIcon: false,
+            style: SegmentedButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
+          if (language == 'auto') ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.languageSubtitle,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

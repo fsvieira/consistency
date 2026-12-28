@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:consistency/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:consistency/providers/game_provider.dart';
-import 'package:consistency/services/progress_service.dart';
 import 'package:consistency/screens/packs_screen.dart';
 import 'package:consistency/screens/pack_screen.dart';
 import 'package:consistency/screens/puzzle_screen.dart';
@@ -11,8 +11,14 @@ import 'package:consistency/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await ProgressService.instance.init();
-  runApp(const ConsistencyApp());
+  final game = GameProvider();
+  await game.init();
+  runApp(
+    ChangeNotifierProvider.value(
+      value: game,
+      child: const ConsistencyApp(),
+    ),
+  );
 }
 
 class ConsistencyApp extends StatelessWidget {
@@ -20,15 +26,27 @@ class ConsistencyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => GameProvider(),
-      child: MaterialApp.router(
+    return Consumer<GameProvider>(
+      builder: (context, game, _) => MaterialApp.router(
         title: 'Consistency',
         theme: buildLightTheme(),
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: game.effectiveLocale,
+        localeResolutionCallback: resolveAppLocale,
         routerConfig: _router,
       ),
     );
   }
+}
+
+/// Maps any Portuguese locale to `pt` and everything else to `en`.
+Locale? resolveAppLocale(Locale? locale, Iterable<Locale> supportedLocales) {
+  if (locale != null && locale.languageCode == 'pt') {
+    return const Locale('pt');
+  }
+  return const Locale('en');
 }
 
 final GoRouter _router = GoRouter(

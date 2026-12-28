@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:consistency/l10n/app_localizations.dart';
 import 'package:consistency/widgets/clue_chip.dart' show clueColor;
 
 /// Custom confetti rain (no external packages) layered above the victory card.
@@ -110,6 +111,7 @@ class _VictoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 36),
       child: Padding(
@@ -138,9 +140,9 @@ class _VictoryCard extends StatelessWidget {
             FilledButton.icon(
               onPressed: onDone,
               icon: const Icon(Icons.arrow_forward),
-              label: const Text(
-                'Continuar',
-                style: TextStyle(fontWeight: FontWeight.w800),
+              label: Text(
+                l10n.continue_,
+                style: const TextStyle(fontWeight: FontWeight.w800),
               ),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),

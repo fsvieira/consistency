@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:consistency/l10n/app_localizations.dart';
 import 'package:consistency/models/puzzle_data.dart';
 import 'package:consistency/widgets/item_tile.dart';
 
@@ -51,6 +52,7 @@ class ClueChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = clueColor(index);
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     final isMiddle = clue.type == 'middle';
     final icons = clueTypeIcons(clue.type);
 
@@ -104,7 +106,7 @@ class ClueChip extends StatelessWidget {
 
     if (onTap != null) {
       chip = Tooltip(
-        message: tooltip ?? 'Selecionar pista',
+        message: tooltip ?? l10n.clueSelect,
         child: Material(
           color: Colors.transparent,
           child: InkWell(

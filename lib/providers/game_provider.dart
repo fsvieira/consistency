@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:consistency/models/board.dart';
 import 'package:consistency/models/puzzle_data.dart';
 import 'package:consistency/services/progress_service.dart';
@@ -22,7 +22,7 @@ class GameProvider extends ChangeNotifier {
   bool _loading = false;
   String? _error;
 
-  Map<String, bool> _settings = {'sounds': true, 'badchoice': true, 'music': false};
+  Map<String, dynamic> _settings = {'sounds': true, 'badchoice': true, 'music': false, 'language': 'auto'};
 
   PuzzlePack? get pack => _pack;
   Grid? get grid => _grid;
@@ -33,7 +33,16 @@ class GameProvider extends ChangeNotifier {
   int? get puzzleIndex => _puzzleIndex;
   bool get loading => _loading;
   String? get error => _error;
-  Map<String, bool> get settings => Map.unmodifiable(_settings);
+  Map<String, dynamic> get settings => Map.unmodifiable(_settings);
+
+  String get language => _settings['language'] as String? ?? 'auto';
+
+  /// Locale for the app, or null in 'auto' mode so the platform locale decides.
+  Locale? get effectiveLocale {
+    final lang = language;
+    if (lang == 'auto') return null;
+    return Locale(lang);
+  }
 
   Future<void> init() async {
     await _progress.init();
@@ -78,6 +87,12 @@ class GameProvider extends ChangeNotifier {
 
   void setSetting(String key, bool value) {
     _settings[key] = value;
+    _progress.saveSettings(_settings);
+    notifyListeners();
+  }
+
+  void setLanguage(String value) {
+    _settings['language'] = value;
     _progress.saveSettings(_settings);
     notifyListeners();
   }
