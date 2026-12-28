@@ -432,7 +432,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final screenW = MediaQuery.sizeOf(context).width;
     final screenH = MediaQuery.sizeOf(context).height;
     const margin = 12.0;
-    const popupHeight = 220.0;
+    const popupHeight = 240.0;
     final width = math.min(340.0, screenW - margin * 2);
     var left = anchor.dx;
     var top = anchor.dy;

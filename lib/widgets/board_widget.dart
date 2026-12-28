@@ -59,8 +59,8 @@ class BoardPainter extends CustomPainter {
     this.highlightKeys = const {},
   });
 
-  static const Color _selection = Color(0xFFFFA500);
-  static const Color _highlightRing = Color(0xFF2AA198);
+  static const Color _selection = kSelectionTeal;
+  static const Color _highlightRing = Color(0xFFE09A2E);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -76,11 +76,11 @@ class BoardPainter extends CustomPainter {
       for (var x = 0; x < board.w; x++) {
         final key = keyOf(x, y);
         if (selectedX == x && selectedY == y) {
-          cellPaint.color = kBoardCellHint.withValues(alpha: 0.55);
+          cellPaint.color = kSelectionTeal.withValues(alpha: 0.16);
         } else if (highlightedCellKeys.contains(key)) {
-          cellPaint.color = kBoardCellHint.withValues(alpha: 0.7);
+          cellPaint.color = kHintAmber.withValues(alpha: 0.55);
         } else {
-          cellPaint.color = (x + y) % 2 == 0 ? kBoardCellA : kBoardCellB;
+          cellPaint.color = kBoardRowColors[y % kBoardRowColors.length];
         }
         canvas.drawRect(
           Rect.fromLTWH(x * cellW, y * cellH, cellW, cellH),
@@ -92,7 +92,7 @@ class BoardPainter extends CustomPainter {
     final linePaint = Paint()
       ..color = kBoardGridLine
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
+      ..strokeWidth = 1.2;
     for (var x = 0; x <= w; x++) {
       canvas.drawLine(Offset(x * cellW, 0), Offset(x * cellW, size.height), linePaint);
     }
@@ -175,8 +175,8 @@ class BoardPainter extends CustomPainter {
     int count,
     double cellSide,
   ) {
-    const badgeColor = Color(0xFFE97070);
-    final radius = cellSide * 0.15;
+    const badgeColor = Color(0xFF9B8A7D);
+    final radius = cellSide * 0.135;
     final fill = Paint()..color = badgeColor;
     canvas.drawCircle(center, radius, fill);
     final ring = Paint()
@@ -251,8 +251,8 @@ class BoardPainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          family.withValues(alpha: 0.35 * alpha),
-          Colors.white.withValues(alpha: 0.15 * alpha),
+          family.withValues(alpha: 0.5 * alpha),
+          Colors.white.withValues(alpha: 0.2 * alpha),
         ],
       ).createShader(rect);
     canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(r)), grad);

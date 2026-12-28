@@ -10,14 +10,24 @@ const List<Color> kBackgroundGradient = [
   Color(0xFFFFFFFF), // white
 ];
 
-const Color kBoardCellA = Color(0xFFFFF1E0);
-const Color kBoardCellB = Color(0xFFFFE4CC);
-const Color kBoardCellHint = Color(0xFFFFD180);
-const Color kBoardGridLine = Color(0xFFE8C9A8);
+const Color kTextBrown = Color(0xFF5A3426);
+const Color kSelectionTeal = Color(0xFF1F7A74);
+const Color kErrorRed = Color(0xFFC8453C);
+const Color kHintAmber = Color(0xFFFFC98A);
+const List<Color> kBoardRowColors = [
+  Color(0xFFFFEBD9), // pêssego claro
+  Color(0xFFE8F0E0), // sálvia clara
+  Color(0xFFE3EDF3), // azul-pálido
+  Color(0xFFEFE9F6), // lilás claro
+];
+const Color kBoardGridLine = Color(0xFFD9B894);
 
 /// Builds the app-wide Material 3 light theme.
 ThemeData buildLightTheme() {
-  final scheme = ColorScheme.fromSeed(seedColor: kSeedColor);
+  final scheme = ColorScheme.fromSeed(seedColor: kSeedColor).copyWith(
+  onSurface: kTextBrown,
+  onSurfaceVariant: kTextBrown.withValues(alpha: 0.66),
+);
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,

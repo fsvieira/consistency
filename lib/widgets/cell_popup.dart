@@ -42,7 +42,7 @@ class CellPopup extends StatelessWidget {
     required this.onRestore,
     required this.onHighlight,
     required this.onSelect,
-    this.tileSize = 40,
+    this.tileSize = 44,
   });
 
   @override

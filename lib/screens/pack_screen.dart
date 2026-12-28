@@ -130,6 +130,7 @@ class _GridTile extends StatelessWidget {
           trailing: done
               ? const Icon(Icons.check_circle, color: Color(0xFF43B581))
               : _MiniRing(pct: pct),
+          childrenPadding: const EdgeInsets.only(bottom: 8),
           children: [
             for (var pi = 0; pi < total; pi++)
               _PuzzleTile(
@@ -195,19 +196,50 @@ class _PuzzleTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final done = pct >= 100;
     final l10n = AppLocalizations.of(context);
-    return ListTile(
-      dense: true,
-      leading: Icon(
-        done ? Icons.check_circle : Icons.circle_outlined,
-        color: done ? const Color(0xFF43B581) : scheme.outlineVariant,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 3, 16, 8),
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 15,
+                  backgroundColor: done
+                      ? scheme.primaryContainer
+                      : scheme.surfaceContainerHighest,
+                  child: Text(
+                    '$number',
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l10n.puzzleNumber(number),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: done ? const Color(0xFF43B581) : scheme.onSurface,
+                    ),
+                  ),
+                ),
+                if (done)
+                  const Icon(Icons.check_circle, color: Color(0xFF43B581))
+                else if (pct > 0)
+                  _MiniRing(pct: pct)
+                else
+                  const Icon(Icons.chevron_right),
+              ],
+            ),
+          ),
+        ),
       ),
-      title: Text(l10n.puzzleNumber(number)),
-      trailing: done
-          ? null
-          : (pct > 0
-              ? _MiniRing(pct: pct)
-              : const Icon(Icons.chevron_right)),
-      onTap: onTap,
     );
   }
 }
