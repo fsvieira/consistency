@@ -25,7 +25,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restartPuzzle => 'Restart the puzzle?';
 
   @override
-  String get tryMode => 'Try mode';
+  String get highlightItem => 'Highlight';
 
   @override
   String puzzleTitle(Object n) {

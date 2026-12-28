@@ -18,9 +18,12 @@ class CellPopup extends StatelessWidget {
   final bool canPlace;
   final bool canHide;
   final bool canRestore;
+  final bool canHighlight;
+  final bool highlighted;
   final VoidCallback onPlace;
   final VoidCallback onEliminate;
   final VoidCallback onRestore;
+  final VoidCallback onHighlight;
   final ValueChanged<CellItem> onSelect;
   final double tileSize;
 
@@ -32,9 +35,12 @@ class CellPopup extends StatelessWidget {
     required this.canPlace,
     required this.canHide,
     required this.canRestore,
+    required this.canHighlight,
+    required this.highlighted,
     required this.onPlace,
     required this.onEliminate,
     required this.onRestore,
+    required this.onHighlight,
     required this.onSelect,
     this.tileSize = 40,
   });
@@ -98,36 +104,54 @@ class CellPopup extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _PopupButton(
-                  icon: Icons.check,
-                  label: l10n.placeItem,
-                  color: const Color(0xFF43B581),
-                  onPressed: canPlace ? onPlace : null,
-                ),
-                const SizedBox(width: 8),
-                _PopupButton(
-                  icon: Icons.remove_circle_outline,
-                  label: l10n.eliminateItem,
-                  color: scheme.error,
-                  onPressed: canHide ? onEliminate : null,
-                ),
-                const SizedBox(width: 8),
-                _PopupButton(
-                  icon: Icons.add_circle_outline,
-                  label: l10n.restoreItem,
-                  color: const Color(0xFF4AA8E0),
-                  onPressed: canRestore ? onRestore : null,
-                ),
-              ],
-            ),
+            _actionButtons(l10n, scheme),
           ],
         ),
       ),
     );
   }
+
+  Widget _actionButtons(AppLocalizations l10n, ColorScheme scheme) {
+    final buttons = _buttons(l10n, scheme);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < buttons.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          buttons[i],
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _buttons(AppLocalizations l10n, ColorScheme scheme) => [
+        _PopupButton(
+          icon: Icons.check,
+          tooltip: l10n.placeItem,
+          color: const Color(0xFF43B581),
+          onPressed: canPlace ? onPlace : null,
+        ),
+        if (canHide)
+          _PopupButton(
+            icon: Icons.remove,
+            tooltip: l10n.eliminateItem,
+            color: scheme.error,
+            onPressed: onEliminate,
+          ),
+        if (canRestore)
+          _PopupButton(
+            icon: Icons.add,
+            tooltip: l10n.restoreItem,
+            color: const Color(0xFF4AA8E0),
+            onPressed: onRestore,
+          ),
+        _PopupButton(
+          icon: highlighted ? Icons.push_pin : Icons.push_pin_outlined,
+          tooltip: l10n.highlightItem,
+          color: const Color(0xFF2AA198),
+          onPressed: canHighlight ? onHighlight : null,
+        ),
+      ];
 }
 
 /// Tappable candidate tile shown inside a [CellPopup].
@@ -165,13 +189,13 @@ class CandidateTile extends StatelessWidget {
 
 class _PopupButton extends StatelessWidget {
   final IconData icon;
-  final String label;
+  final String tooltip;
   final Color color;
   final VoidCallback? onPressed;
 
   const _PopupButton({
     required this.icon,
-    required this.label,
+    required this.tooltip,
     required this.color,
     required this.onPressed,
   });
@@ -181,7 +205,7 @@ class _PopupButton extends StatelessWidget {
     final active = onPressed != null;
     final btnColor = active ? color : Colors.grey.shade300;
     return Tooltip(
-      message: label,
+      message: tooltip,
       child: Material(
         color: btnColor.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
@@ -189,22 +213,8 @@ class _PopupButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           onTap: onPressed,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 18, color: active ? color : Colors.grey),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    color: active ? color : Colors.grey,
-                  ),
-                ),
-              ],
-            ),
+            padding: const EdgeInsets.all(8),
+            child: Icon(icon, size: 20, color: active ? color : Colors.grey),
           ),
         ),
       ),

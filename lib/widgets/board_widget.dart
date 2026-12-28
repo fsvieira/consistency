@@ -45,8 +45,7 @@ class BoardPainter extends CustomPainter {
   final Set<int> pulseKeys; // cells whose items animate on the last change
   final double pulse; // 0..1 animation value
   final int version;
-  final bool tryMode;
-  final Set<String> triedKeys; // "x:y:v" encoded marks
+  final Set<String> highlightKeys; // "x:y:v" encoded marks
 
   BoardPainter({
     required this.board,
@@ -57,12 +56,11 @@ class BoardPainter extends CustomPainter {
     this.pulseKeys = const {},
     this.pulse = 1,
     this.version = 0,
-    this.tryMode = false,
-    this.triedKeys = const {},
+    this.highlightKeys = const {},
   });
 
   static const Color _selection = Color(0xFFFFA500);
-  static const Color _tryRing = Color(0xFF2AA198);
+  static const Color _highlightRing = Color(0xFF2AA198);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -128,12 +126,19 @@ class BoardPainter extends CustomPainter {
             side * 0.78,
             selected: _isSelected(x, y, visible.first.v),
             pop: pop,
-            tried: tryMode && triedKeys.contains('$x:$y:${visible.first.v}'),
+            highlighted: highlightKeys.contains('$x:$y:${visible.first.v}'),
           );
         } else {
           final cardSize = side * 0.42;
           final offsets = cardOffsets(visible.length, side);
-          for (var j = 0; j < offsets.length; j++) {
+          // Draw the highlighted card last so it stays in front of the fan.
+          final drawOrder = <int>[
+            for (var j = 0; j < offsets.length; j++)
+              if (!highlightKeys.contains('$x:$y:${visible[j].v}')) j,
+            for (var j = 0; j < offsets.length; j++)
+              if (highlightKeys.contains('$x:$y:${visible[j].v}')) j,
+          ];
+          for (final j in drawOrder) {
             _drawItem(
               canvas,
               textPainter,
@@ -145,7 +150,7 @@ class BoardPainter extends CustomPainter {
               selected: _isSelected(x, y, visible[j].v),
               small: true,
               pop: pop,
-              tried: tryMode && triedKeys.contains('$x:$y:${visible[j].v}'),
+              highlighted: highlightKeys.contains('$x:$y:${visible[j].v}'),
               rotation: cardRotation(j, visible.length),
             );
           }
@@ -209,7 +214,7 @@ class BoardPainter extends CustomPainter {
     required bool selected,
     bool small = false,
     bool pop = false,
-    bool tried = false,
+    bool highlighted = false,
     double rotation = 0,
   }) {
     double scale = 1;
@@ -262,14 +267,6 @@ class BoardPainter extends CustomPainter {
       final opacity = Paint()
         ..color = Colors.white.withValues(alpha: alpha)
         ..filterQuality = FilterQuality.medium;
-      if (tryMode && !tried) {
-        opacity.colorFilter = const ColorFilter.matrix(<double>[
-          0.393, 0.769, 0.189, 0, 0,
-          0.349, 0.686, 0.168, 0, 0,
-          0.272, 0.534, 0.131, 0, 0,
-          0, 0, 0, 1, 0,
-        ]);
-      }
       final dst = rect.deflate(inset);
       canvas.drawImageRect(
         image,
@@ -318,9 +315,9 @@ class BoardPainter extends CustomPainter {
         ),
         ring,
       );
-    } else if (tryMode && tried) {
+    } else if (highlighted) {
       final ring = Paint()
-        ..color = _tryRing
+        ..color = _highlightRing
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5;
       canvas.drawRRect(
@@ -345,8 +342,7 @@ class BoardPainter extends CustomPainter {
       old.pulseKeys != pulseKeys ||
       old.pulse != pulse ||
       old.version != version ||
-      old.tryMode != tryMode ||
-      old.triedKeys != triedKeys;
+      old.highlightKeys != highlightKeys;
 }
 
 /// A responsive board widget built with LayoutBuilder + CustomPaint.
@@ -357,8 +353,7 @@ class BoardWidget extends StatefulWidget {
   final String? selectedV;
   final Set<int> highlightedCellKeys;
   final void Function(int x, int y, String? v, Offset globalCenter) onCellTap;
-  final bool tryMode;
-  final Set<String> triedKeys;
+  final Set<String> highlightKeys;
 
   const BoardWidget({
     super.key,
@@ -368,8 +363,7 @@ class BoardWidget extends StatefulWidget {
     this.selectedV,
     this.highlightedCellKeys = const {},
     required this.onCellTap,
-    this.tryMode = false,
-    this.triedKeys = const {},
+    this.highlightKeys = const {},
   });
 
   @override
@@ -565,8 +559,7 @@ class _BoardWidgetState extends State<BoardWidget>
                       pulseKeys: _pulseKeys,
                       pulse: _controller.value,
                       version: _version,
-                      tryMode: widget.tryMode,
-                      triedKeys: widget.triedKeys,
+                      highlightKeys: widget.highlightKeys,
                     ),
                   ),
                 ),

@@ -5,7 +5,7 @@
   "cancel": "Cancel",
   "restart": "Restart",
   "restartPuzzle": "Restart the puzzle?",
-  "tryMode": "Try mode",
+  "highlightItem": "Highlight",
   "puzzleTitle": "Puzzle {n}",
   "errorLoadingPuzzle": "Error loading the puzzle",
   "errorPrefix": "Error: ",

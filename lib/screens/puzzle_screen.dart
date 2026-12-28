@@ -79,8 +79,7 @@ class PuzzleScreen extends StatefulWidget {
 class _PuzzleScreenState extends State<PuzzleScreen> {
   Puzzle? _puzzle;
   Board? _board;
-  bool _tryMode = false;
-  Set<String> _triedKeys = {};
+  Set<String> _highlightKeys = {};
   CellSelection? _selected;
   Set<int> _highlightedCells = {};
   OverlayEntry? _popupEntry;
@@ -132,6 +131,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     _play('add');
     place(_board!, x, y, item.v);
     _checkBoard();
+    _pruneHighlightForCell(x, y);
     return true;
   }
 
@@ -140,6 +140,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     _play('remove');
     eliminate(_board!, x, y, item.v);
     _checkBoard();
+    _pruneHighlightForCell(x, y);
   }
 
   void _restoreItem(int x, int y, CellItem item) {
@@ -147,6 +148,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     _play('add');
     restore(_board!, x, y, item.v);
     _checkBoard();
+    _pruneHighlightForCell(x, y);
   }
 
   void _checkBoard() {
@@ -288,7 +290,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                 _board = boardFromPuzzle(_puzzle!);
                 _selected = null;
                 _highlightedCells = {};
-                _triedKeys = {};
+                _highlightKeys = {};
                 _progress = _board!.progress();
                 _saveProgress();
               });
@@ -298,13 +300,6 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         ],
       ),
     );
-  }
-
-  void _toggleTryMode() {
-    setState(() {
-      _tryMode = !_tryMode;
-      _triedKeys = {};
-    });
   }
 
   List<Clue> get _activeClues {
@@ -358,16 +353,32 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     _refreshPopup();
   }
 
-  void _toggleTriedKey(int x, int y, String v) {
+  void _toggleHighlightKey(int x, int y, String v) {
     final key = '$x:$y:$v';
     setState(() {
-      final kept = <String>{
-        for (final k in _triedKeys)
-          if (!k.startsWith('$x:$y:')) k,
-      };
-      if (!kept.contains(key)) kept.add(key);
-      _triedKeys = kept;
+      _highlightKeys = _highlightKeys.contains(key) ? {} : {key};
     });
+  }
+
+  /// Removes any highlight in cell (x, y) whose item is no longer visible.
+  void _pruneHighlightForCell(int x, int y) {
+    if (_board == null || _highlightKeys.isEmpty) return;
+    final toRemove = <String>{
+      for (final k in _highlightKeys)
+        if (k.startsWith('$x:$y:')) k,
+    };
+    if (toRemove.isEmpty) return;
+    for (final k in toRemove) {
+      final visible = _board!.getVisible(_board!.cells[y][x]);
+      if (!visible.any((item) => k == '$x:$y:${item.v}')) {
+        setState(() {
+          _highlightKeys = {
+            for (final kept in _highlightKeys)
+              if (kept != k) kept,
+          };
+        });
+      }
+    }
   }
 
   void _onCellTap(int x, int y, String? v, Offset globalCenter) {
@@ -387,9 +398,6 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     }
     final cell = _board!.cells[y][x];
     final item = cell.firstWhere((it) => it.v == v);
-    if (_tryMode) {
-      _toggleTriedKey(x, y, v);
-    }
     final current = _selected;
     if (current != null && current.x == x && current.y == y &&
         current.item?.v == v) {
@@ -474,6 +482,9 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       canPlace: item != null && canPlace(board, x, y, item.v),
       canHide: item != null && canHide(board, x, y, item.v),
       canRestore: item != null && canRestore(board, x, y, item.v),
+      canHighlight: item != null && !item.hidden,
+      highlighted:
+          item != null && _highlightKeys.contains('$x:$y:${item.v}'),
       onPlace: () {
         final it = _selected?.item;
         if (it == null) return;
@@ -507,6 +518,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         if (it == null) return;
         _restoreItem(x, y, it);
         setState(() {});
+        _refreshPopup();
+      },
+      onHighlight: () {
+        final it = _selected?.item;
+        if (it == null || it.hidden) return;
+        _toggleHighlightKey(x, y, it.v);
         _refreshPopup();
       },
       onSelect: (item) => _select(CellSelection(x: x, y: y, item: item)),
@@ -556,11 +573,6 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         title: Text(l10n.puzzleTitle(widget.puzzleIndex + 1)),
         actions: [
           IconButton(
-            icon: Icon(_tryMode ? Icons.lightbulb : Icons.lightbulb_outline),
-            onPressed: _toggleTryMode,
-            tooltip: l10n.tryMode,
-          ),
-          IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _restart,
             tooltip: l10n.restart,
@@ -586,8 +598,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                   selectedV: selectedItem?.v,
                   highlightedCellKeys: _highlightedCells,
                   onCellTap: _onCellTap,
-                  tryMode: _tryMode,
-                  triedKeys: _triedKeys,
+                  highlightKeys: _highlightKeys,
                 ),
               ),
             ),

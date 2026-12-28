@@ -30,7 +30,7 @@ Features:
 - Several grid sizes: 4x4, 4x5, 5x4, 5x5, 5x6, 6x5, 6x6,
 - Organize clues with two clue lists,
 - Filter clues by item,
-- Visualize your thinking with the simulation mode,
+- Highlight items in cells to track your reasoning,
 - Remove/add items from grid cells,
 - Restart puzzle,
 - Bad choice alert, with disable option,

@@ -125,11 +125,11 @@ abstract class AppLocalizations {
   /// **'Restart the puzzle?'**
   String get restartPuzzle;
 
-  /// No description provided for @tryMode.
+  /// No description provided for @highlightItem.
   ///
   /// In en, this message translates to:
-  /// **'Try mode'**
-  String get tryMode;
+  /// **'Highlight'**
+  String get highlightItem;
 
   /// No description provided for @puzzleTitle.
   ///

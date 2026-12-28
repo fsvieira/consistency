@@ -26,9 +26,12 @@ Widget _popup({
   required bool canHide,
   required bool canRestore,
   List<Clue> clues = const [],
+  bool canHighlight = true,
+  bool highlighted = false,
   VoidCallback? onPlace,
   VoidCallback? onEliminate,
   VoidCallback? onRestore,
+  VoidCallback? onHighlight,
 }) {
   return CellPopup(
     selection: selection,
@@ -37,9 +40,12 @@ Widget _popup({
     canPlace: canPlace,
     canHide: canHide,
     canRestore: canRestore,
+    canHighlight: canHighlight,
+    highlighted: highlighted,
     onPlace: onPlace ?? () {},
     onEliminate: onEliminate ?? () {},
     onRestore: onRestore ?? () {},
+    onHighlight: onHighlight ?? () {},
     onSelect: (_) {},
   );
 }
@@ -68,7 +74,7 @@ void main() {
         onPlace: () => placeCalls++,
       )));
 
-      await tester.tap(find.text('Place'));
+      await tester.tap(find.byTooltip('Place'));
       await tester.pump();
       expect(placeCalls, 0);
     });
@@ -94,7 +100,7 @@ void main() {
         onEliminate: () => eliminateCalls++,
       )));
 
-      await tester.tap(find.text('Eliminate'));
+      await tester.tap(find.byTooltip('Eliminate'));
       await tester.pump();
       expect(eliminateCalls, 1);
     });
@@ -120,7 +126,7 @@ void main() {
         onRestore: () => restoreCalls++,
       )));
 
-      await tester.tap(find.text('Restore'));
+      await tester.tap(find.byTooltip('Restore'));
       await tester.pump();
       expect(restoreCalls, 1);
     });
@@ -172,9 +178,12 @@ void main() {
           canPlace: true,
           canHide: true,
           canRestore: false,
+          canHighlight: true,
+          highlighted: false,
           onPlace: () {},
           onEliminate: () {},
           onRestore: () {},
+          onHighlight: () {},
           onSelect: (item) => selected = item,
         ),
       ),
@@ -231,5 +240,137 @@ void main() {
     )));
 
     expect(find.byType(ClueChip), findsNothing);
+  });
+
+  group('CellPopup highlight', () {
+    testWidgets('highlight tap invokes onHighlight when allowed',
+        (tester) async {
+      final board = boardFromPuzzle(Puzzle(
+        solution: const [
+          ['var_0_0', 'var_0_1'],
+          ['var_1_1', 'var_1_0'],
+        ],
+        clues: const [],
+      ));
+      final item = findItem(board, 0, 0, 'var_0_0')!;
+
+      var highlightCalls = 0;
+      await tester.pumpWidget(_wrap(_popup(
+        selection: _selection(0, 0, item),
+        candidates: board.cells[0][0],
+        canPlace: canPlace(board, 0, 0, 'var_0_0'),
+        canHide: canHide(board, 0, 0, 'var_0_0'),
+        canRestore: canRestore(board, 0, 0, 'var_0_0'),
+        onHighlight: () => highlightCalls++,
+      )));
+
+      await tester.tap(find.byTooltip('Highlight'));
+      await tester.pump();
+      expect(highlightCalls, 1);
+    });
+
+    testWidgets('highlight disabled for a hidden item', (tester) async {
+      final board = boardFromPuzzle(Puzzle(
+        solution: const [
+          ['var_0_0', 'var_0_1'],
+          ['var_1_1', 'var_1_0'],
+        ],
+        clues: const [],
+      ));
+      eliminate(board, 0, 0, 'var_0_1');
+      final item = findItem(board, 0, 0, 'var_0_1')!;
+
+      var highlightCalls = 0;
+      await tester.pumpWidget(_wrap(_popup(
+        selection: _selection(0, 0, item),
+        candidates: board.cells[0][0],
+        canPlace: canPlace(board, 0, 0, 'var_0_1'),
+        canHide: canHide(board, 0, 0, 'var_0_1'),
+        canRestore: canRestore(board, 0, 0, 'var_0_1'),
+        canHighlight: false,
+        onHighlight: () => highlightCalls++,
+      )));
+
+      await tester.tap(find.byTooltip('Highlight'));
+      await tester.pump();
+      expect(highlightCalls, 0);
+    });
+
+    testWidgets('pinned item shows filled pin, others outline',
+        (tester) async {
+      final board = boardFromPuzzle(Puzzle(
+        solution: const [
+          ['var_0_0', 'var_0_1'],
+          ['var_1_1', 'var_1_0'],
+        ],
+        clues: const [],
+      ));
+      final item = findItem(board, 0, 0, 'var_0_0')!;
+
+      await tester.pumpWidget(_wrap(_popup(
+        selection: _selection(0, 0, item),
+        candidates: board.cells[0][0],
+        canPlace: true,
+        canHide: true,
+        canRestore: false,
+        highlighted: true,
+      )));
+      expect(find.byIcon(Icons.push_pin), findsOneWidget);
+
+      await tester.pumpWidget(_wrap(_popup(
+        selection: _selection(0, 0, item),
+        candidates: board.cells[0][0],
+        canPlace: true,
+        canHide: true,
+        canRestore: false,
+        highlighted: false,
+      )));
+      expect(find.byIcon(Icons.push_pin_outlined), findsOneWidget);
+    });
+  });
+
+  group('CellPopup conditional buttons', () {
+    testWidgets('eliminate button hidden when not removable', (tester) async {
+      final board = boardFromPuzzle(Puzzle(
+        solution: const [
+          ['var_0_0', 'var_0_1'],
+          ['var_1_1', 'var_1_0'],
+        ],
+        clues: const [],
+      ));
+      final item = findItem(board, 0, 0, 'var_0_0')!;
+
+      await tester.pumpWidget(_wrap(_popup(
+        selection: _selection(0, 0, item),
+        candidates: board.cells[0][0],
+        canPlace: true,
+        canHide: false,
+        canRestore: false,
+      )));
+
+      expect(find.byIcon(Icons.remove), findsNothing);
+    });
+
+    testWidgets('restore button hidden when nothing to restore',
+        (tester) async {
+      final board = boardFromPuzzle(Puzzle(
+        solution: const [
+          ['var_0_0', 'var_0_1'],
+          ['var_1_1', 'var_1_0'],
+        ],
+        clues: const [],
+      ));
+      final item = findItem(board, 0, 0, 'var_0_0')!;
+
+      await tester.pumpWidget(_wrap(_popup(
+        selection: _selection(0, 0, item),
+        candidates: board.cells[0][0],
+        canPlace: true,
+        canHide: true,
+        canRestore: false,
+      )));
+
+      expect(find.byIcon(Icons.add), findsNothing);
+    });
   });
 }
