@@ -65,7 +65,7 @@ void main() {
         ],
       )));
 
-      expect(find.text('The board'), findsOneWidget);
+      expect(find.text('The goal'), findsOneWidget);
       expect(find.text('1/3'), findsOneWidget);
 
       await tester.tap(find.text('OK'));
@@ -211,7 +211,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 50));
         await tester.pump(const Duration(milliseconds: 100));
 
-        expect(find.text('The board'), findsOneWidget);
+        expect(find.text('The goal'), findsOneWidget);
         await tester.tap(find.text('OK'));
         await tester.pump(const Duration(milliseconds: 100));
         expect(find.text('Clue lists'), findsOneWidget);
@@ -221,7 +221,7 @@ void main() {
         await tester.tap(find.text('OK'));
         await tester.pump(const Duration(milliseconds: 100));
       });
-      expect(find.text('The board'), findsNothing);
+      expect(find.text('The goal'), findsNothing);
       expect(game.settings['intro'], true);
     });
   });

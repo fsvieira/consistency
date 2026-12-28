@@ -147,11 +147,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clueSelect => 'Select clue';
 
   @override
-  String get introBoardTitle => 'The board';
+  String get introBoardTitle => 'The goal';
 
   @override
   String get introBoardMessage =>
-      'Goal: one item per cell. The clues tell you which of the items belongs in each cell.';
+      'Find where each item goes. Each cell holds one item, no repeats. Follow the clues: there is only one solution.';
 
   @override
   String get introListsTitle => 'Clue lists';

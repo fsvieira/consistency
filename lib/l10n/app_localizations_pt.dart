@@ -148,11 +148,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clueSelect => 'Selecionar pista';
 
   @override
-  String get introBoardTitle => 'O tabuleiro';
+  String get introBoardTitle => 'O objetivo';
 
   @override
   String get introBoardMessage =>
-      'Objetivo: um item por célula. As pistas dizem-te qual dos itens pertence a cada célula.';
+      'Descobre onde fica cada item. Cada célula leva um só item, sem repetições. Segue as pistas: só há uma solução.';
 
   @override
   String get introListsTitle => 'Listas de pistas';

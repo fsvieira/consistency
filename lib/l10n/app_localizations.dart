@@ -344,13 +344,13 @@ abstract class AppLocalizations {
   /// No description provided for @introBoardTitle.
   ///
   /// In en, this message translates to:
-  /// **'The board'**
+  /// **'The goal'**
   String get introBoardTitle;
 
   /// No description provided for @introBoardMessage.
   ///
   /// In en, this message translates to:
-  /// **'Goal: one item per cell. The clues tell you which of the items belongs in each cell.'**
+  /// **'Find where each item goes. Each cell holds one item, no repeats. Follow the clues: there is only one solution.'**
   String get introBoardMessage;
 
   /// No description provided for @introListsTitle.
