@@ -3,17 +3,20 @@ import 'package:consistency/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:consistency/providers/game_provider.dart';
+import 'package:consistency/screens/splash_screen.dart';
 import 'package:consistency/screens/packs_screen.dart';
 import 'package:consistency/screens/pack_screen.dart';
 import 'package:consistency/screens/puzzle_screen.dart';
 import 'package:consistency/screens/settings_screen.dart';
 import 'package:consistency/screens/credits_screen.dart';
+import 'package:consistency/services/audio_service.dart';
 import 'package:consistency/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final game = GameProvider();
   await game.init();
+  AudioService.instance.setMusic(game.settings['music'] as bool? ?? false);
   runApp(
     ChangeNotifierProvider.value(
       value: game,
@@ -22,8 +25,39 @@ Future<void> main() async {
   );
 }
 
-class ConsistencyApp extends StatelessWidget {
+class ConsistencyApp extends StatefulWidget {
   const ConsistencyApp({super.key});
+
+  @override
+  State<ConsistencyApp> createState() => _ConsistencyAppState();
+}
+
+class _ConsistencyAppState extends State<ConsistencyApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.resumed:
+        AudioService.instance.resumeMusic();
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+      case AppLifecycleState.hidden:
+        AudioService.instance.pauseMusic();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,8 +85,12 @@ Locale? resolveAppLocale(Locale? locale, Iterable<Locale> supportedLocales) {
 }
 
 final GoRouter _router = GoRouter(
-  initialLocation: '/packs',
+  initialLocation: '/splash',
   routes: [
+    GoRoute(
+      path: '/splash',
+      pageBuilder: (context, state) => _fadePage(() => const SplashScreen()),
+    ),
     GoRoute(
       path: '/',
       redirect: (context, state) => '/packs',
@@ -110,6 +148,23 @@ CustomTransitionPage<void> _fadeSlidePage(Widget Function() builder) =>
             ).animate(curved),
             child: child,
           ),
+        );
+      },
+    );
+
+/// Fade-only transition for the opening splash screen.
+CustomTransitionPage<void> _fadePage(Widget Function() builder) =>
+    CustomTransitionPage<void>(
+      transitionDuration: const Duration(milliseconds: 400),
+      reverseTransitionDuration: const Duration(milliseconds: 200),
+      child: builder(),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        return FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeInOut,
+          ),
+          child: child,
         );
       },
     );

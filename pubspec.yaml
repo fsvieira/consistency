@@ -71,6 +71,7 @@ flutter:
     - assets/puzzles/
     - assets/res/sounds/
     - assets/res/music/
+    - assets/brand/brand_icon_foreground.png
     - assets/res/sets/
     - assets/res/sets/set_0/
     - assets/res/sets/set_0/var_0/
@@ -120,16 +121,15 @@ flutter:
 
 flutter_native_splash:
   color: "#FFF2E2"
-  image: assets/brand/brand_icon_foreground.png
   android_12:
     color: "#FFF2E2"
-    image: assets/brand/brand_icon_foreground.png
 
 flutter_launcher_icons:
   android: true
   ios: true
   image_path: resources/icon.png
   adaptive_icon_background: "#FFF2E2"
+  adaptive_icon_foreground: resources/icon.png
   web:
     generate: true
     image_path: resources/icon.png

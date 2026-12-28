@@ -39,6 +39,12 @@ class AudioService {
     await _effects.play(AssetSource('res/sounds/$name.mp3'));
   }
 
+  Future<void> pauseMusic() => _music.pause();
+
+  Future<void> resumeMusic() async {
+    if (_musicEnabled) await _music.resume();
+  }
+
   Future<void> stopMusic() => _music.stop();
   Future<void> dispose() async {
     await _effects.dispose();
