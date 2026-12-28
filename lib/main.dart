@@ -10,6 +10,7 @@ import 'package:consistency/screens/puzzle_screen.dart';
 import 'package:consistency/screens/settings_screen.dart';
 import 'package:consistency/screens/credits_screen.dart';
 import 'package:consistency/services/audio_service.dart';
+import 'package:consistency/services/ads_service.dart';
 import 'package:consistency/theme.dart';
 
 Future<void> main() async {
@@ -17,6 +18,7 @@ Future<void> main() async {
   final game = GameProvider();
   await game.init();
   AudioService.instance.setMusic(game.settings['music'] as bool? ?? false);
+  await AdsService.instance.init();
   runApp(
     ChangeNotifierProvider.value(
       value: game,

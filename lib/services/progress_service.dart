@@ -27,6 +27,22 @@ class ProgressService {
       'board_${packIndex}_${gridIndex}_${puzzleIndex}';
 
   static const String settingsKey = 'consistency_settings';
+  static const String totalWinsKey = 'consistency_total_wins';
+  static const String reviewAskedKey = 'consistency_review_asked';
+
+  Future<int> getTotalWins() async => _p.getInt(totalWinsKey) ?? 0;
+
+  Future<int> incrementTotalWins() async {
+    final next = (await getTotalWins()) + 1;
+    await _p.setInt(totalWinsKey, next);
+    return next;
+  }
+
+  Future<bool> getReviewAsked() async =>
+      _p.getBool(reviewAskedKey) ?? false;
+
+  Future<void> setReviewAsked(bool value) async =>
+      _p.setBool(reviewAskedKey, value);
 
   Future<int> getProgress(int packIndex, int gridIndex, int puzzleIndex) async =>
       _p.getInt(progressKey(packIndex, gridIndex, puzzleIndex)) ?? 0;

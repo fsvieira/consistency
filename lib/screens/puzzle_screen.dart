@@ -9,8 +9,10 @@ import 'package:consistency/l10n/app_localizations.dart';
 import 'package:consistency/models/board.dart';
 import 'package:consistency/models/puzzle_data.dart';
 import 'package:consistency/providers/game_provider.dart';
+import 'package:consistency/services/ads_service.dart';
 import 'package:consistency/services/audio_service.dart';
 import 'package:consistency/services/progress_service.dart';
+import 'package:consistency/services/review_service.dart';
 import 'package:consistency/widgets/board_widget.dart';
 import 'package:consistency/widgets/cell_popup.dart';
 import 'package:consistency/widgets/clue_bar.dart';
@@ -332,6 +334,15 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       );
       setState(() {});
       await _showVictory();
+      if (!mounted) return;
+      final wins = await ProgressService.instance.incrementTotalWins();
+      final alreadyAsked = await ProgressService.instance.getReviewAsked();
+      if (ReviewService.shouldRequestReview(wins, alreadyAsked)) {
+        await ReviewService.instance.maybeRequestReview();
+      }
+      if (AdsService.shouldShowAdOnWin(wins)) {
+        await AdsService.instance.showIfReady();
+      }
       if (mounted) context.pop();
     }
     setState(() {});
@@ -374,7 +385,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
               setState(() {
                 _board = boardFromPuzzle(_puzzle!);
@@ -384,6 +395,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                 _progress = _board!.progress();
                 _saveProgress();
               });
+              final totalWins = await ProgressService.instance.getTotalWins();
+              if (AdsService.shouldShowAdOnRestart(totalWins)) {
+                await AdsService.instance.showIfReady();
+              }
             },
             child: Text(l10n.restart),
           ),

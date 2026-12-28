@@ -42,6 +42,8 @@ dependencies:
   provider: ^6.1.2
   intl: any
   flutter_native_splash: ^2.4.0
+  google_mobile_ads: ^9.3.0
+  in_app_review: ^2.0.12
 
 dev_dependencies:
   flutter_test:
