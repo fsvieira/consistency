@@ -6,32 +6,73 @@ import 'package:consistency/theme.dart';
 import 'package:consistency/widgets/item_tile.dart';
 
 const double _kMaxBoardSide = 900;
+const double _kCardFactor = 0.44; // side of compact cards = 0.44 * side
+const double _kRowStep = 0.26; // horizontal spacing between row card centers
+const double _kRowGap = 0.15; // vertical offset of each row from the cell center
+const double _kRowTilt = 2.0; // degrees of the outer cards in rows of 3
 
 /// Center offsets (relative to the cell center) of the cards drawn for a cell
 /// with [count] visible items, for a cell whose square content region is [side]
-/// wide. Drawing order is back-to-front (index 0 is the rearmost card).
+/// wide. Drawing order is back-to-front (index 0 is the rearmost card): the top
+/// row comes first, then the bottom row.
 ///
-/// Up to 3 cards are drawn (fanned); when [count] is larger the total is shown
-/// with a badge and only the first 3 slots are used. The painter and the hit
-/// test share this function so taps always land on the drawn cards.
+/// One card is drawn large and centered; 2-3 cards fan out below the center.
+/// 4-6 cards are laid out in two compact rows (3 on top, the rest on the
+/// bottom) so every visible item is shown without a badge. The painter and the
+/// hit test share this function so taps always land on the drawn cards.
 List<Offset> cardOffsets(int count, double side) {
   if (count <= 1) return const [Offset.zero];
-  final shown = math.min(count, 3);
-  final step = side * 0.15;
-  final rise = side * 0.045;
-  final half = (shown - 1) / 2;
-  return List.generate(shown, (i) {
-    final t = i - half;
-    return Offset(t * step, t.abs() * rise);
-  });
+  if (count <= 3) {
+    final step = side * 0.15;
+    final rise = side * 0.045;
+    final half = (count - 1) / 2;
+    return List.generate(count, (i) {
+      final t = i - half;
+      return Offset(t * step, t.abs() * rise);
+    });
+  }
+  final top = (count + 1) ~/ 2;
+  final bottom = count - top;
+  return [
+    for (var i = 0; i < top; i++)
+      Offset((i - (top - 1) / 2) * (side * _kRowStep), -(side * _kRowGap)),
+    for (var i = 0; i < bottom; i++)
+      Offset((i - (bottom - 1) / 2) * (side * _kRowStep), (side * _kRowGap)),
+  ];
+}
+
+/// Side of the square card region drawn for a cell with [count] visible items,
+/// based on the cell's square content region [side].
+double cardSide(int count, double side) {
+  if (count <= 1) return side * 0.78;
+  if (count <= 3) return side * 0.42;
+  return side * _kCardFactor;
+}
+
+/// Row of the card at [index] for [count] visible items: 0 is the top (back)
+/// row, 1 the bottom (front) row. Multi-row layouts only appear for counts
+/// greater than 3; smaller counts are treated as a single row.
+int cardRow(int index, int count) {
+  if (count <= 3) return 0;
+  final top = (count + 1) ~/ 2;
+  return index < top ? 0 : 1;
 }
 
 /// Degrees of rotation of the card at [index] for [count] visible items.
 double cardRotation(int index, int count) {
   if (count <= 1) return 0;
-  final shown = math.min(count, 3);
-  final half = (shown - 1) / 2;
-  return (index - half) * 4;
+  if (count <= 3) {
+    final half = (count - 1) / 2;
+    return (index - half) * 4;
+  }
+  final top = (count + 1) ~/ 2;
+  final start = index < top ? 0 : top;
+  final rowCount = index < top ? top : count - top;
+  if (rowCount != 3) return 0;
+  final pos = index - start;
+  if (pos == 0) return -_kRowTilt;
+  if (pos == 2) return _kRowTilt;
+  return 0;
 }
 
 /// Painter that draws the Consistency board: pastel grid cells, set_0 item
@@ -129,14 +170,21 @@ class BoardPainter extends CustomPainter {
             highlighted: highlightKeys.contains('$x:$y:${visible.first.v}'),
           );
         } else {
-          final cardSize = side * 0.42;
+          final cardSize = cardSide(visible.length, side);
           final offsets = cardOffsets(visible.length, side);
-          // Draw the highlighted card last so it stays in front of the fan.
+          // Draw rows back to front (top row, then bottom row) and the
+          // highlighted card last so its ring stays in front of the fan.
           final drawOrder = <int>[
-            for (var j = 0; j < offsets.length; j++)
-              if (!highlightKeys.contains('$x:$y:${visible[j].v}')) j,
-            for (var j = 0; j < offsets.length; j++)
-              if (highlightKeys.contains('$x:$y:${visible[j].v}')) j,
+            for (var row = 0; row <= 1; row++)
+              for (var j = 0; j < offsets.length; j++)
+                if (!highlightKeys.contains('$x:$y:${visible[j].v}') &&
+                    cardRow(j, visible.length) == row)
+                  j,
+            for (var row = 0; row <= 1; row++)
+              for (var j = 0; j < offsets.length; j++)
+                if (highlightKeys.contains('$x:$y:${visible[j].v}') &&
+                    cardRow(j, visible.length) == row)
+                  j,
           ];
           for (final j in drawOrder) {
             _drawItem(
@@ -154,7 +202,7 @@ class BoardPainter extends CustomPainter {
               rotation: cardRotation(j, visible.length),
             );
           }
-          if (visible.length > 3) {
+          if (visible.length > 6) {
             _drawCountBadge(
               canvas,
               textPainter,
@@ -468,6 +516,27 @@ class _BoardWidgetState extends State<BoardWidget>
     }
   }
 
+  CellItem _fallbackCard(
+    List<Offset> offsets,
+    List<CellItem> visible,
+    double dx,
+    double dy,
+    double cx,
+    double cy,
+  ) {
+    var picked = visible.first;
+    var bestDist = (dx - cx).abs() + (dy - cy).abs();
+    for (var j = 0; j < offsets.length; j++) {
+      final d = (dx - (cx + offsets[j].dx)).abs() +
+          (dy - (cy + offsets[j].dy)).abs();
+      if (d < bestDist) {
+        bestDist = d;
+        picked = visible[j];
+      }
+    }
+    return picked;
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -501,20 +570,29 @@ class _BoardWidgetState extends State<BoardWidget>
               widget.onCellTap(x, y, null, globalCenter);
               return;
             }
-            // Tap the card closest to the touch point within the cell; offsets
-            // mirror the card positions drawn by the painter.
+            // Pick the card containing the touch point, testing front cards
+            // first (bottom row before top; within a row, rightmost first).
+            // Offsets and card size mirror the card positions drawn by the
+            // painter, so taps land on the visible front card.
             final side = math.min(cellW, cellH);
             final offsets = cardOffsets(visible.length, side);
-            CellItem picked = visible.first;
-            var bestDist = (dx - cx).abs() + (dy - cy).abs();
-            for (var j = 0; j < offsets.length; j++) {
-              final d = (dx - (cx + offsets[j].dx)).abs() +
-                  (dy - (cy + offsets[j].dy)).abs();
-              if (d < bestDist) {
-                bestDist = d;
-                picked = visible[j];
+            final cardSize = cardSide(visible.length, side);
+            CellItem? picked;
+            for (var row = 1; row >= 0 && picked == null; row--) {
+              for (var j = offsets.length - 1; j >= 0; j--) {
+                if (cardRow(j, visible.length) != row) continue;
+                final rect = Rect.fromCenter(
+                  center: Offset(cx + offsets[j].dx, cy + offsets[j].dy),
+                  width: cardSize,
+                  height: cardSize,
+                );
+                if (rect.contains(Offset(dx, dy))) {
+                  picked = visible[j];
+                  break;
+                }
               }
             }
+            picked ??= _fallbackCard(offsets, visible, dx, dy, cx, cy);
             widget.onCellTap(x, y, picked.v, globalCenter);
           },
           child: TweenAnimationBuilder<double>(
