@@ -1,0 +1,5 @@
+# Copie este ficheiro para key.properties (NUNCA o commite) e preencha os valores.
+storePassword=SUBSTITUIR
+keyPassword=SUBSTITUIR
+keyAlias=SUBSTITUIR
+storeFile=/caminho/absoluto/para/consistency.jks
