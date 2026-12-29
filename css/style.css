@@ -1,0 +1,233 @@
+:root {
+  --bg: #fff2e2;
+  --card: #ffffff;
+  --text: #5a3426;
+  --text-soft: #8a6a5a;
+  --accent: #ff7a3d;
+  --accent-dark: #e0602a;
+  --line: #f0dcc2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 60em;
+  margin: 0 auto;
+  padding: 0 1em;
+}
+
+/* Header */
+.site-header {
+  background: var(--accent);
+  color: #fff;
+  padding: 1.2em 0;
+}
+
+.site-header .container {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  flex-wrap: wrap;
+}
+
+.site-header .logo {
+  width: 3.5em;
+  height: 3.5em;
+  border-radius: 0.6em;
+  background: #fff;
+  padding: 0.25em;
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: 1.6em;
+  line-height: 1.2;
+}
+
+.site-header .tagline {
+  margin: 0;
+  font-size: 0.95em;
+  opacity: 0.95;
+}
+
+/* Nav */
+nav {
+  background: var(--accent-dark);
+}
+
+nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 1em;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+nav li a {
+  display: block;
+  padding: 0.6em 1em;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+nav li a:hover,
+nav li a[aria-current="page"] {
+  background: var(--accent);
+}
+
+/* Main */
+main {
+  padding: 2em 0 3em;
+}
+
+section {
+  margin-bottom: 2.5em;
+}
+
+h2 {
+  color: var(--accent-dark);
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 0.3em;
+}
+
+h3 {
+  color: var(--text);
+}
+
+a {
+  color: var(--accent-dark);
+}
+
+/* Screenshot grid */
+.screenshots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
+  gap: 1em;
+}
+
+.screenshots figure {
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.6em;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(90, 52, 38, 0.08);
+}
+
+.screenshots img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.screenshots figcaption {
+  padding: 0.4em 0.7em;
+  font-size: 0.85em;
+  color: var(--text-soft);
+}
+
+/* Feature list */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13em, 1fr));
+  gap: 0.8em;
+  padding: 0;
+}
+
+.features li {
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.5em;
+  padding: 0.7em 1em;
+}
+
+/* Buttons */
+.buttons {
+  display: flex;
+  gap: 1em;
+  flex-wrap: wrap;
+  margin-top: 1.5em;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.8em 1.4em;
+  border-radius: 0.6em;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-dark);
+}
+
+.btn-secondary {
+  background: var(--card);
+  color: var(--accent-dark);
+  border: 2px solid var(--accent);
+}
+
+.btn-secondary:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Policy page */
+.policy h2 {
+  margin-top: 2em;
+}
+
+.policy .updated {
+  color: var(--text-soft);
+  font-style: italic;
+}
+
+/* Footer */
+.site-footer {
+  background: var(--accent-dark);
+  color: #fff;
+  padding: 1.5em 0;
+  text-align: center;
+  font-size: 0.9em;
+}
+
+.site-footer a {
+  color: #fff;
+}
+
+.site-footer .links {
+  margin-top: 0.5em;
+}
+
+.site-footer .links a {
+  margin: 0 0.8em;
+}
+
+/* Responsive */
+@media (max-width: 40em) {
+  .site-header h1 {
+    font-size: 1.3em;
+  }
+
+  nav ul {
+    justify-content: center;
+  }
+}
