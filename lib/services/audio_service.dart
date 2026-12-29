@@ -8,6 +8,10 @@ class AudioService {
   final AudioPlayer _effects = AudioPlayer();
   final AudioPlayer _music = AudioPlayer();
 
+  static final AudioContext effectsContext = AudioContext(
+    android: AudioContextAndroid(audioFocus: AndroidAudioFocus.none),
+  );
+
   bool _soundsEnabled = true;
   bool _musicEnabled = false;
   double _volume = 1.0;
@@ -36,7 +40,10 @@ class AudioService {
 
   Future<void> play(String name) async {
     if (!_soundsEnabled) return;
-    await _effects.play(AssetSource('res/sounds/$name.mp3'));
+    await _effects.play(
+      AssetSource('res/sounds/$name.mp3'),
+      ctx: effectsContext,
+    );
   }
 
   Future<void> pauseMusic() => _music.pause();
