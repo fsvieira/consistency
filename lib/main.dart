@@ -17,6 +17,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final game = GameProvider();
   await game.init();
+  AudioService.instance.setSounds(game.settings['sounds'] as bool? ?? true);
   AudioService.instance.setMusic(game.settings['music'] as bool? ?? false);
   await AdsService.instance.init();
   runApp(

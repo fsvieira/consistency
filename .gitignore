@@ -51,5 +51,8 @@ app.*.map.json
 # Kilo local planning scratch
 .kilo/plans/
 
+# Apontamentos locais gitignored
+/notas.md
+
 # Accidental backup copy of the item set
 assets/res/sets/set_0 (copy)/
