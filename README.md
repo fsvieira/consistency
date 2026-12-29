@@ -1,6 +1,8 @@
 # Website
 
 https://fsvieira.github.io/consistency/
+
+Privacy Policy: https://fsvieira.github.io/consistency/privacy-policy.html
 	
 # Consistency
 
@@ -57,9 +59,9 @@ Full credits in [CREDITS.md](CREDITS.md). In short:
 - **Splash screen & design**: Filipe Vieira
 - **Legacy**: sounds, loading icon, none-item icon and old music from the original game (see CREDITS.md)
 
-# Build instructions (Flutter migration)
+# Build instructions
 
-The app was migrated from the Ionic/AngularJS `www-dev/` codebase to Flutter.
+Flutter app; the original Ionic/AngularJS web app was migrated to Flutter and removed.
 
 ## Requirements
 
@@ -94,7 +96,7 @@ flutter build linux
 ## Notes
 
 - Puzzle data lives in `assets/puzzles/pack_0.json` … `pack_6.json`, converted
-  from the encrypted `www-dev/res/packs/pack_N.json` (sjcl, password
+  from the encrypted pack files of the original game (sjcl, password
   `^NUz8v_yK^^KME=`) into plain-text JSON.
 - Sounds in `assets/res/sounds/`, music in `assets/res/music/`.
 - Progress and settings are stored locally with `shared_preferences` (no SQLite).

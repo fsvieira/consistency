@@ -20,7 +20,7 @@ Consistency is a game by **Filipe dos Santos Vieira** — https://github.com/fsv
 
 ## Legacy
 
-Preserved from the original game's about page (www-dev/templates/about.html):
+Preserved from the original game's about page:
 
 - Game item graphics: **Ravenmore** — http://dycha.net
 - Game item graphics (Candy): **lumimae** — http://opengameart.org/content/candy-pack-1 (Candy Pack 1, OpenGameArt)

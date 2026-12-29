@@ -32,7 +32,7 @@ List<IconData> clueTypeIcons(String type) {
 }
 
 /// A single clue rendered as `[item] [rule icon(s)] [item]` inside a pastel
-/// gradient chip (reminiscent of the old `www-dev` clue list).
+/// gradient chip (reminiscent of the original web app's clue list).
 class ClueChip extends StatelessWidget {
   final Clue clue;
   final int index;
