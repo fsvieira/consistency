@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../config/ads_secrets.dart';
+
 /// Loads and presents Android interstitials without ever blocking gameplay:
 /// if no ad is loaded or the cooldown is active, [showIfReady] returns `false`
 /// and callers simply skip the interrupt.
@@ -21,11 +23,14 @@ class AdsService {
   static bool shouldShowAdOnRestart(int totalWins) =>
       totalWins >= minWinsForRestartAd;
 
-  /// Official Google test ad unit id. Inject the real one before release with
-  /// `--dart-define=ADS_INTERSTITIAL_ID=ca-app-pub-.../...`.
+  /// Unit ID público de teste em debug. Em release usa o real de
+  /// `lib/config/ads_secrets.dart` (gitignored). Override p/ CI:
+  /// --dart-define=ADS_INTERSTITIAL_ID=ca-app-pub-.../...
   static const String adUnitId = String.fromEnvironment(
     'ADS_INTERSTITIAL_ID',
-    defaultValue: 'ca-app-pub-3940256099942544/1033173712',
+    defaultValue: kDebugMode
+        ? 'ca-app-pub-3940256099942544/1033173712'
+        : adsInterstitialUnitId,
   );
 
   bool get _enabled => !kIsWeb && Platform.isAndroid;
